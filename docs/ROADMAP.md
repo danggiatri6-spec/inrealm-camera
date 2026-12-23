@@ -21,7 +21,10 @@ This roadmap follows the detailed design and acceptance criteria in [IMPLEMENTAT
 - [x] Retarget profile support for global and per-joint basis corrections (calibration values intentionally unset)
 - [ ] Production retarget calibration: derive bind-pose corrections, verify hierarchy-aware rotation conversion, provider-specific axis/units, and representative real BVH fixtures
 - [ ] AI-generated pose/BVH ingestion into the same asset model
-- [x] Deterministic metadata/tag search with stable ranking (lexical baseline; semantic/vector ranking remains future work)
+- [x] Deterministic metadata/tag search with weighted semantic ranking (intent, category, emotion, style, direction, start/end pose, intensity, speed, contacts, loopability, interruptibility)
+- [ ] Multilingual semantic embeddings / synonym expansion and learned relevance feedback
+- [ ] Pose-signature and trajectory similarity ranking (joint-angle features, root path, contact geometry)
+- [ ] Transition compatibility scoring between current end-pose and candidate start-pose
 - [x] Unit fixtures and lifecycle/search/deduplication tests
 - [ ] Durable cloud persistence and original-source file storage
 
