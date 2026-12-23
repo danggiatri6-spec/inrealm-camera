@@ -48,6 +48,36 @@ describe("BVH ingestion", () => {
     expect(result.segment.frames[1]?.joints.map((joint) => joint.joint)).toEqual(["spine", "head"]);
     expect(result.segment.sampleRate).toBeCloseTo(30, 1);
   });
+  it("keeps BVH provenance caller-supplied instead of assuming every file came from Kimodo", () => {
+    const result = bvhToMotionSegment(parseBvh(sample), {
+      id: "sl-avatar-v1", version: "1", joints: ["pelvis", "spine", "head"],
+    }, { id: "motion-imported", actorId: "actor-1" }, {
+      jointMap: { Hips: "pelvis", Spine: "spine", Head: "head" },
+      source: "library",
+      tags: ["walk", "imported"],
+    });
+    expect(result.segment.source).toBe("library");
+    expect(result.segment.metadata).toEqual({ tags: ["walk", "imported"] });
+  });
+  it("rejects invalid basis quaternions, axis maps and ambiguous duplicate source names", () => {
+    const document = parseBvh(sample);
+    const skeleton = { id: "sl", version: "1", joints: ["pelvis", "spine", "head"] };
+    const identity = { id: "motion-invalid", actorId: "actor-1" };
+    const jointMap = { Hips: "pelvis", Spine: "spine", Head: "head" };
+    expect(() => bvhToMotionSegment(document, skeleton, identity, {
+      jointMap, basisRotation: [0, 0, 0, 0],
+    })).toThrow("non-zero quaternion");
+    expect(() => bvhToMotionSegment(document, skeleton, identity, {
+      jointMap, positionAxisMap: [1, 1, 3],
+    })).not.toThrow();
+    expect(() => bvhToMotionSegment(document, skeleton, identity, {
+      jointMap, positionAxisMap: [1, 4, 3],
+    })).toThrow("positionAxisMap");
+    const duplicateNames = parseBvh(sample.replace("JOINT Head", "JOINT Spine"));
+    expect(() => bvhToMotionSegment(duplicateNames, skeleton, identity, {
+      jointMap,
+    })).toThrow("must be unique");
+  });
   it("rejects malformed or incomplete BVH input", () => {
     expect(() => parseBvh("HIERARCHY ROOT")).toThrow();
     expect(() => parseBvh(sample.replace("Frames: 2", "Frames: 3"))).toThrow();
