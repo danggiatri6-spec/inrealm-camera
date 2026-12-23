@@ -51,7 +51,7 @@ export function retargetBvhToSl(
   document: BvhDocument,
   profile: ExplicitRetargetProfile,
   identity: { id: string; actorId: string },
-  options: Pick<BvhParseOptions, "strictJointMap"> = {},
+  options: Pick<BvhParseOptions, "strictJointMap" | "source" | "provider" | "modelVersion" | "intent" | "tags"> = {},
 ): BvhParseResult {
   const validation = validateRetargetProfile(profile);
   if (!validation.valid) throw new Error(`Invalid retarget profile: ${validation.errors.join("; ")}`);
@@ -64,6 +64,11 @@ export function retargetBvhToSl(
   return bvhToMotionSegment(document, SL_NATIVE_SKELETON, identity, {
     jointMap: profile.jointMap,
     strictJointMap: options.strictJointMap ?? false,
+    ...(options.source ? { source: options.source } : {}),
+    ...(options.provider ? { provider: options.provider } : {}),
+    ...(options.modelVersion ? { modelVersion: options.modelVersion } : {}),
+    ...(options.intent ? { intent: options.intent } : {}),
+    ...(options.tags ? { tags: options.tags } : {}),
     ...(profile.translationScale === undefined ? {} : { translationScale: profile.translationScale }),
     ...(profile.positionAxisMap === undefined ? {} : { positionAxisMap: profile.positionAxisMap }),
     ...(profile.basisRotation === undefined ? {} : { basisRotation: profile.basisRotation }),
