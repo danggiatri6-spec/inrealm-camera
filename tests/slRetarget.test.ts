@@ -56,13 +56,16 @@ describe("official SL skeleton retarget boundary", () => {
  it("retargets only through an explicit source-to-SL map and preserves the SL profile identity", () => {
   const result = retargetBvhToSl(parseBvh(bvh), profile, { id: "motion-sl", actorId: "actor-1" });
   expect(result.segment.skeletonProfileId).toBe(SL_NATIVE_SKELETON.id);
-  expect(result.segment.frames[1]?.root?.position).toEqual([0.01, 0, 0]);
+  const rootPosition = result.segment.frames[1]?.root?.position;
+  expect(rootPosition?.[0]).toBeCloseTo(0.01, 8);
+  expect(rootPosition?.[1]).toBeCloseTo(0, 8);
+  expect(rootPosition?.[2]).toBeCloseTo(0, 8);
   expect(result.segment.frames[0]?.joints.map((joint) => joint.joint)).toEqual(["mTorso", "mHead"]);
   expect(result.unmappedJoints).toEqual([]);
  });
  it("requires the BVH root to map to the actual SL root", () => {
   expect(() => retargetBvhToSl(parseBvh(bvh), {
-   ...profile, jointMap: { ...profile.jointMap, Hips: "mTorso" },
+   ...profile, jointMap: { Hips: "mTorso", Spine: "mSpine2", Head: "mHead" },
   }, { id: "bad", actorId: "actor-1" })).toThrow("mPelvis");
  });
  it("can reject unmapped source joints when strict mode is requested", () => {
