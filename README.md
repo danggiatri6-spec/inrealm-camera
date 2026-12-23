@@ -26,12 +26,14 @@ The system prepares performances from a screenplay, searches reusable motion ass
 ## Repository layout
 
 - packages/motion-core: shared motion contracts, scheduler, and buffered runtime primitives.
+- packages/motion-ingest: BVH parsing and initial motion-quality checks.
+- packages/cinema-studio: provider-neutral film project, scene, cast, camera, shot, and take contracts.
+- packages/replicate-kimodo: isolated adapter prototype; not configured or enabled for production.
 - docs/: architecture, screenplay-to-motion workflow, and implementation plan.
-- examples/: provider-neutral example requests and responses.
 
 ## Initial implementation
 
-This repository starts with provider-neutral TypeScript contracts and a deterministic buffered scheduler. Initial provider direction: use the community-hosted `sprited/kimodo` Replicate deployment as the low-cost motion-generation candidate, subject to output/skeleton and commercial-license validation. Keep Uthana as an optional quality fallback/benchmark, not a required dependency. Wan 2.1 is for video output/post-production, not reusable skeletal Animation. All inference is through hosted APIs; no local model/GPU deployment is assumed.
+The current development focus is the InRealm Cinema Studio workflow: lightweight film-only sets, cast, shot blocking, cameras, takes, and repeatable capture. Film sets are intentionally not required to meet game-world completeness, collision, navigation, or reuse standards. AI provider selection and API credentials are deliberately left blank for now; the application will use provider-neutral capability interfaces and no live model endpoint is enabled. When selected later, inference will run through hosted APIs only; no local model/GPU deployment is assumed.
 
 ## Development
 
