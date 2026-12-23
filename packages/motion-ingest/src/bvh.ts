@@ -1,0 +1,196 @@
+import type { MotionSegment, Quat, SkeletonProfile, Vec3 } from "../../motion-core/src/types.js";
+
+export interface BvhNode {
+  name: string;
+  offset: Vec3;
+  channels: readonly string[];
+  children: readonly BvhNode[];
+}
+export interface BvhDocument {
+  root: BvhNode;
+  frameCount: number;
+  frameTime: number;
+  /** Raw channel rows, retained so retargeting can be repeated with a new profile. */
+  channelFrames: readonly (readonly number[])[];
+}
+export interface BvhParseOptions {
+  /** Converts BVH source joint names to canonical InRealm skeleton names. */
+  jointMap?: Readonly<Record<string, string>>;
+  /** Converts source translation units to meters; BVH files commonly use centimeters. */
+  translationScale?: number;
+  /** Signed axis permutation applied to root translations. Default is identity. */
+  positionAxes?: readonly [number, number, number];
+  strictJointMap?: boolean;
+}
+export interface BvhParseResult {
+  document: BvhDocument;
+  segment: MotionSegment;
+  unmappedJoints: readonly string[];
+}
+
+class Cursor {
+  private index = 0;
+  constructor(private readonly tokens: readonly string[]) {}
+  next(): string {
+    const token = this.tokens[this.index++];
+    if (token === undefined) throw new Error("Unexpected end of BVH file");
+    return token;
+  }
+  peek(): string | undefined { return this.tokens[this.index]; }
+  expect(expected: string): void {
+    const actual = this.next();
+    if (actual !== expected) throw new Error(`Expected "${expected}", received "${actual}"`);
+  }
+  number(label: string): number {
+    const raw = this.next();
+    const value = Number(raw);
+    if (!Number.isFinite(value)) throw new Error(`Invalid ${label}: ${raw}`);
+    return value;
+  }
+}
+
+function parseNode(cursor: Cursor, isRoot: boolean): BvhNode {
+  if (isRoot) cursor.expect("ROOT");
+  else cursor.expect("JOINT");
+  const name = cursor.next();
+  cursor.expect("{");
+  cursor.expect("OFFSET");
+  const offset: Vec3 = [cursor.number("offset"), cursor.number("offset"), cursor.number("offset")];
+  cursor.expect("CHANNELS");
+  const channelCount = cursor.number("channel count");
+  if (!Number.isInteger(channelCount) || channelCount < 0 || channelCount > 9) throw new Error("Invalid BVH channel count");
+  const channels = Array.from({ length: channelCount }, () => cursor.next());
+  const children: BvhNode[] = [];
+  while (cursor.peek() === "JOINT" || cursor.peek() === "End") {
+    if (cursor.peek() === "JOINT") children.push(parseNode(cursor, false));
+    else {
+      cursor.next(); cursor.expect("Site"); cursor.expect("{"); cursor.expect("OFFSET");
+      cursor.number("end-site offset"); cursor.number("end-site offset"); cursor.number("end-site offset");
+      cursor.expect("}");
+    }
+  }
+  cursor.expect("}");
+  return { name, offset, channels, children };
+}
+
+function multiply(a: Quat, b: Quat): Quat {
+  const [ax, ay, az, aw] = a; const [bx, by, bz, bw] = b;
+  return [
+    aw * bx + ax * bw + ay * bz - az * by,
+    aw * by - ax * bz + ay * bw + az * bx,
+    aw * bz + ax * by - ay * bx + az * bw,
+    aw * bw - ax * bx - ay * by - az * bz,
+  ];
+}
+function axisQuaternion(axis: string, degrees: number): Quat {
+  const half = degrees * Math.PI / 360;
+  const s = Math.sin(half); const c = Math.cos(half);
+  if (axis === "Xrotation") return [s, 0, 0, c];
+  if (axis === "Yrotation") return [0, s, 0, c];
+  if (axis === "Zrotation") return [0, 0, s, c];
+  throw new Error(`Unsupported BVH rotation channel: ${axis}`);
+}
+function rotationFromChannels(node: BvhNode, values: readonly number[]): Quat {
+  let result: Quat = [0, 0, 0, 1];
+  for (let i = 0; i < node.channels.length; i++) {
+    const channel = node.channels[i]!;
+    if (channel.endsWith("rotation")) result = multiply(result, axisQuaternion(channel, values[i]!));
+  }
+  const length = Math.hypot(...result);
+  return length > 0 ? [result[0] / length, result[1] / length, result[2] / length, result[3] / length] : [0, 0, 0, 1];
+}
+function rootPosition(node: BvhNode, values: readonly number[], scale: number, axes: readonly [number, number, number]): Vec3 {
+  const source: [number, number, number] = [0, 0, 0];
+  for (let i = 0; i < node.channels.length; i++) {
+    const channel = node.channels[i]!;
+    if (channel === "Xposition") source[0] = values[i]!;
+    if (channel === "Yposition") source[1] = values[i]!;
+    if (channel === "Zposition") source[2] = values[i]!;
+  }
+  return [source[0] * axes[0] * scale, source[1] * axes[1] * scale, source[2] * axes[2] * scale];
+}
+function visit(node: BvhNode, values: readonly number[], offset: number, out: Map<string, Quat>): number {
+  const local = values.slice(offset, offset + node.channels.length);
+  out.set(node.name, rotationFromChannels(node, local));
+  let next = offset + node.channels.length;
+  for (const child of node.children) next = visit(child, values, next, out);
+  return next;
+}
+function channelCount(node: BvhNode): number {
+  return node.channels.length + node.children.reduce((sum, child) => sum + channelCount(child), 0);
+}
+
+/** Parse standard BVH hierarchy and motion sections. */
+export function parseBvh(source: string): BvhDocument {
+  const tokens = source.match(/[{}]|[^\s{}]+/g) ?? [];
+  const cursor = new Cursor(tokens);
+  cursor.expect("HIERARCHY");
+  const root = parseNode(cursor, true);
+  cursor.expect("MOTION");
+  cursor.expect("Frames:");
+  const frameCount = cursor.number("frame count");
+  cursor.expect("Frame");
+  cursor.expect("Time:");
+  const frameTime = cursor.number("frame time");
+  if (!Number.isInteger(frameCount) || frameCount < 1) throw new Error("BVH must contain at least one frame");
+  if (frameTime <= 0) throw new Error("BVH frame time must be positive");
+  const channelsPerFrame = channelCount(root);
+  const channelFrames: number[][] = [];
+  for (let frame = 0; frame < frameCount; frame++) {
+    channelFrames.push(Array.from({ length: channelsPerFrame }, () => cursor.number("motion channel")));
+  }
+  if (cursor.peek() !== undefined) throw new Error("Unexpected trailing tokens after BVH motion data");
+  return { root, frameCount, frameTime, channelFrames };
+}
+
+/** Convert a parsed BVH into the project's canonical pose-frame contract. */
+export function bvhToMotionSegment(
+  document: BvhDocument,
+  skeleton: SkeletonProfile,
+  identity: { id: string; actorId: string },
+  options: BvhParseOptions = {},
+): BvhParseResult {
+  const scale = options.translationScale ?? 0.01;
+  const axes = options.positionAxes ?? [1, 1, 1];
+  if (!Number.isFinite(scale) || scale <= 0) throw new Error("translationScale must be positive and finite");
+  const canonical = new Set(skeleton.joints);
+  const sourceNames: string[] = [];
+  const collect = (node: BvhNode): void => { sourceNames.push(node.name); node.children.forEach(collect); };
+  collect(document.root);
+  const mapName = (name: string): string | undefined => options.jointMap?.[name] ?? (canonical.has(name) ? name : undefined);
+  const unmappedJoints = sourceNames.filter((name) => !mapName(name));
+  if (options.strictJointMap && unmappedJoints.length) {
+    throw new Error(`Unmapped BVH joints: ${unmappedJoints.join(", ")}`);
+  }
+  const rootCanonical = mapName(document.root.name);
+  if (!rootCanonical) throw new Error(`BVH root joint "${document.root.name}" has no canonical mapping`);
+  const frames = document.channelFrames.map((values, index) => {
+    const rotations = new Map<string, Quat>();
+    visit(document.root, values, 0, rotations);
+    const joints = sourceNames.slice(1).flatMap((sourceName) => {
+      const joint = mapName(sourceName);
+      const rotation = rotations.get(sourceName);
+      return joint && rotation ? [{ joint, rotation }] : [];
+    });
+    return {
+      time: index * document.frameTime,
+      root: {
+        position: rootPosition(document.root, values.slice(0, document.root.channels.length), scale, axes),
+        rotation: rotations.get(document.root.name)!,
+      },
+      joints,
+    };
+  });
+  const duration = Math.max(document.frameTime, (document.frameCount - 1) * document.frameTime);
+  const segment: MotionSegment = {
+    id: identity.id,
+    actorId: identity.actorId,
+    skeletonProfileId: skeleton.id,
+    duration,
+    sampleRate: 1 / document.frameTime,
+    frames,
+    source: "ai-generated",
+    metadata: { provider: "replicate", modelVersion: "sprited/kimodo" },
+  };
+  return { document, segment, unmappedJoints };
+}
