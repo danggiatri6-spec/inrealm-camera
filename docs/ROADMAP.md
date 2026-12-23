@@ -57,10 +57,10 @@ This roadmap follows the detailed design and acceptance criteria in [IMPLEMENTAT
 ## M5 — Cinema Studio foundation and director workflow
 - [x] Provider-neutral film project, scene, cast, camera, shot, blocking, and take contracts
 - [x] Project/shot reference validation
-- [ ] Lightweight set editor (backdrop, props, furniture, stage bounds)
+- [x] Scene-editing operations for adding/removing assets, transform changes, and stage bounds (UI still pending)
 - [ ] Avatar picker and cast/role assignment
-- [ ] Camera placement, lens settings, and camera presets
-- [ ] Shot list and actor blocking editor
+- [x] Camera transform, aim, lens, aperture, and shot-camera assignment operations (UI/presets still pending)
+- [x] Actor blocking add/update/move/remove operations (visual editor still pending)
 - [ ] Rehearsal timeline and take/retake versioning
 - [ ] Capture/export manifest for downstream post-production
 - [ ] Detached world-snapshot import without mutating the source world
