@@ -43,7 +43,15 @@ export class MotionAssetPlanner {
       ...(requirement.tags ? { tags: requirement.tags } : {}),
       ...(requirement.intent.emotion ? { emotion: requirement.intent.emotion } : {}),
       ...(requirement.intent.style ? { style: requirement.intent.style } : {}),
-      ...(requirement.intent.targetPosition ? { direction: "toward-target" } : {}),
+      ...(requirement.intent.category ? { category: requirement.intent.category } : {}),
+      ...(requirement.intent.direction ? { direction: requirement.intent.direction } : {}),
+      ...(requirement.intent.startPose ? { startPose: requirement.intent.startPose } : {}),
+      ...(requirement.intent.endPose ? { endPose: requirement.intent.endPose } : {}),
+      ...(requirement.intent.intensity !== undefined ? { intensity: requirement.intent.intensity } : {}),
+      ...(requirement.intent.speed !== undefined ? { speed: requirement.intent.speed } : {}),
+      ...(requirement.intent.contacts ? { contacts: requirement.intent.contacts } : {}),
+      ...(requirement.intent.loopable !== undefined ? { loopable: requirement.intent.loopable } : {}),
+      ...(requirement.intent.interruptible !== undefined ? { interruptible: requirement.intent.interruptible } : {}),
     };
     const candidates = await this.library.search(query);
 
