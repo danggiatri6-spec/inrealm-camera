@@ -237,8 +237,13 @@ Acceptance: a prepared timeline drives an Imago avatar without leaking Three.js 
 
 ### M5 — Cinema Studio and director workflow
 - [x] Provider-neutral cinema project/scene/cast/camera/shot/take contracts and initial validation.
-- [ ] Lightweight film-only scene editor and Avatar cast picker.
-- [ ] Camera placement, shot blocking, rehearsal, and take management.
+- [x] Immutable scene asset add/remove/transform and stage-bounds operations.
+- [x] Actor blocking add/update/move/remove operations.
+- [x] Camera transform/aim/lens and shot-camera assignment operations.
+- [x] Take lifecycle and non-destructive retake creation.
+- [ ] Visual scene editor and Avatar cast picker.
+- [ ] Camera viewport, presets, and visual shot-blocking editor.
+- [ ] Rehearsal timeline and capture/recording integration.
 - [ ] Screenplay/shot/actor timeline editor.
 - [ ] Motion candidate review and variant comparison.
 - [ ] Blocking, gaze, emotion, and timing controls.
