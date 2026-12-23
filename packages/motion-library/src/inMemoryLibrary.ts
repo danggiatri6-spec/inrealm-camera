@@ -15,6 +15,7 @@ export interface MotionAssetManifest {
   sampleRate: number;
   frameCount: number;
   tags: readonly string[];
+  semantics?: MotionSegment["metadata"] extends infer M ? M extends { semantics?: infer S } ? S : never : never;
   intent?: string;
   provider?: string;
   modelVersion?: string;
@@ -72,6 +73,7 @@ export class InMemoryMotionAssetLibrary implements MotionAssetLibrary {
       sampleRate: segment.sampleRate,
       frameCount: segment.frames.length,
       tags,
+      ...(segment.metadata?.semantics ? { semantics: { ...segment.metadata.semantics } } : {}),
       ...(segment.metadata?.intent ? { intent: segment.metadata.intent } : {}),
       ...(segment.metadata?.provider ? { provider: segment.metadata.provider } : {}),
       ...(segment.metadata?.modelVersion ? { modelVersion: segment.metadata.modelVersion } : {}),
@@ -113,9 +115,13 @@ export class InMemoryMotionAssetLibrary implements MotionAssetLibrary {
   }
 
   async search(query: MotionAssetQuery): Promise<readonly MotionSegment[]> {
+    return (await this.searchRanked(query)).map((result) => result.segment);
+  }
+
+  async searchRanked(query: MotionAssetQuery): Promise<readonly import("../../motion-core/src/types.js").RankedMotionAsset[]> {
     const tokens = [...tokenize(query.intent)];
     const requestedTags = new Set((query.tags ?? []).map(normalize));
-    return [...this.manifests.values()]
+    const candidates = [...this.manifests.values()]
       .filter((manifest) => manifest.lifecycle === "approved")
       .filter((manifest) => manifest.skeletonProfileId === query.skeletonProfileId)
       .filter((manifest) => query.actorId === undefined || this.segments.get(manifest.id)?.actorId === query.actorId)
@@ -125,12 +131,28 @@ export class InMemoryMotionAssetLibrary implements MotionAssetLibrary {
       .map((manifest) => {
         const segment = this.segments.get(manifest.id)!;
         const searchable = tokenize([manifest.intent ?? "", ...manifest.tags].join(" "));
-        const score = tokens.length === 0 ? 0 : tokens.reduce((sum, token) => sum + (searchable.has(token) ? 1 : 0), 0);
-        return { segment, score, matched: score === tokens.length };
+        const semantic = manifest.semantics ?? {};
+        const reasons: string[] = [];
+        let score = 0;
+        const intentScore = tokens.length === 0 ? 0 : tokens.filter((token) => searchable.has(token)).length / tokens.length;
+        if (intentScore > 0) { score += intentScore * 0.35; reasons.push(`intent ${Math.round(intentScore * 100)}%`); }
+        score += categoricalMatch(query.category, semantic.category, 0.16, reasons, "category");
+        score += overlapMatch(query.emotion, semantic.emotions, 0.12, reasons, "emotion");
+        score += categoricalMatch(query.style, semantic.style, 0.08, reasons, "style");
+        score += categoricalMatch(query.direction, semantic.direction, 0.07, reasons, "direction");
+        score += categoricalMatch(query.startPose, semantic.startPose, 0.06, reasons, "start pose");
+        score += categoricalMatch(query.endPose, semantic.endPose, 0.06, reasons, "end pose");
+        score += numericMatch(query.intensity, semantic.intensity, 0.04, reasons, "intensity");
+        score += numericMatch(query.speed, semantic.speed, 0.04, reasons, "speed");
+        score += overlapMatchMany(query.contacts, semantic.contacts, 0.02, reasons, "contact");
+        if (query.loopable !== undefined && semantic.loopable === query.loopable) { score += 0.02; reasons.push("loopability"); }
+        if (query.interruptible !== undefined && semantic.interruptible === query.interruptible) { score += 0.02; reasons.push("interruptibility"); }
+        return { segment, score, reasons, intentScore };
       })
-      .filter((result) => tokens.length === 0 || result.score > 0)
-      .sort((a, b) => Number(b.matched) - Number(a.matched) || b.score - a.score || a.segment.id.localeCompare(b.segment.id))
-      .map(({ segment }) => cloneSegment(segment));
+      .filter((result) => tokens.length === 0 || result.intentScore > 0 || result.score > 0)
+      .sort((a, b) => b.score - a.score || a.segment.id.localeCompare(b.segment.id))
+      .slice(0, query.limit ?? 50)
+      .map(({ segment, score, reasons }) => ({ segment: cloneSegment(segment), score: Math.round(score * 1000) / 1000, reasons }));
   }
 
   listManifests(): readonly MotionAssetManifest[] {
@@ -158,7 +180,7 @@ function cloneSegment(segment: MotionSegment): MotionSegment {
       ...(frame.root ? { root: { position: [...frame.root.position] as [number, number, number], rotation: [...frame.root.rotation] as [number, number, number, number] } } : {}),
       joints: frame.joints.map((joint) => ({ joint: joint.joint, rotation: [...joint.rotation] as [number, number, number, number] })),
     })),
-    ...(segment.metadata ? { metadata: { ...segment.metadata, ...(segment.metadata.tags ? { tags: [...segment.metadata.tags] } : {}) } } : {}),
+    ...(segment.metadata ? { metadata: { ...segment.metadata, ...(segment.metadata.tags ? { tags: [...segment.metadata.tags] } : {}), ...(segment.metadata.semantics ? { semantics: { ...segment.metadata.semantics, ...(segment.metadata.semantics.emotions ? { emotions: [...segment.metadata.semantics.emotions] } : {}), ...(segment.metadata.semantics.contacts ? { contacts: [...segment.metadata.semantics.contacts] } : {}) } } : {}) } } : {}),
   };
 }
 function fingerprintSegment(segment: MotionSegment): string {
@@ -178,4 +200,27 @@ function fingerprintSegment(segment: MotionSegment): string {
     hash = Math.imul(hash, 16777619);
   }
   return `fnv1a32-${(hash >>> 0).toString(16).padStart(8, "0")}`;
+}
+
+function categoricalMatch(requested: string | undefined, actual: string | undefined, weight: number, reasons: string[], label: string): number {
+  if (!requested || !actual) return 0;
+  if (normalize(requested) !== normalize(actual)) return 0;
+  reasons.push(label);
+  return weight;
+}
+function overlapMatch(requested: string | undefined, actual: readonly string[] | undefined, weight: number, reasons: string[], label: string): number {
+  return requested ? overlapMatchMany([requested], actual, weight, reasons, label) : 0;
+}
+function overlapMatchMany(requested: readonly string[] | undefined, actual: readonly string[] | undefined, weight: number, reasons: string[], label: string): number {
+  if (!requested?.length || !actual?.length) return 0;
+  const available = new Set(actual.map(normalize));
+  const matches = requested.filter((value) => available.has(normalize(value))).length;
+  if (matches) reasons.push(label);
+  return weight * matches / requested.length;
+}
+function numericMatch(requested: number | undefined, actual: number | undefined, weight: number, reasons: string[], label: string): number {
+  if (requested === undefined || actual === undefined || !Number.isFinite(requested) || !Number.isFinite(actual)) return 0;
+  const closeness = Math.max(0, 1 - Math.abs(requested - actual));
+  if (closeness > 0) reasons.push(label);
+  return weight * closeness;
 }
