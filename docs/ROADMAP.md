@@ -62,6 +62,7 @@ This roadmap follows the detailed design and acceptance criteria in [IMPLEMENTAT
 - [x] Camera transform, aim, lens, aperture, and shot-camera assignment operations (UI/presets still pending)
 - [x] Actor blocking add/update/move/remove operations (visual editor still pending)
 - [x] Editor session selection, transform tools, grid/angle snap settings, preview/commit/cancel, bounded undo/redo
+- [x] Browser-based isometric stage editor: add/select/move/rotate/scale set assets, edit transforms, set stage dimensions, import/export project JSON
 - [ ] Rehearsal timeline and take/retake versioning
 - [ ] Capture/export manifest for downstream post-production
 - [ ] Detached world-snapshot import without mutating the source world
