@@ -69,7 +69,7 @@ describe("BVH ingestion", () => {
     })).toThrow("non-zero quaternion");
     expect(() => bvhToMotionSegment(document, skeleton, identity, {
       jointMap, positionAxisMap: [1, 1, 3],
-    })).not.toThrow();
+    })).toThrow("signed permutation");
     expect(() => bvhToMotionSegment(document, skeleton, identity, {
       jointMap, positionAxisMap: [1, 4, 3],
     })).toThrow("positionAxisMap");
