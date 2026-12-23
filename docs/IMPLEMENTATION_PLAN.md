@@ -26,7 +26,7 @@ The canonical runtime representation is a time-stamped pose segment containing:
 - sample rate, duration, and timing metadata;
 - intent, tags, style, constraints, and provenance.
 
-Add format adapters incrementally: BVH first, then provider-native pose sequences and other formats only when needed. Retarget imported clips to a canonical skeleton profile before they become generally reusable.
+Add format adapters incrementally: BVH first, then provider-native pose sequences and other formats only when needed. Retarget imported clips to a canonical skeleton profile before they become generally reusable. The repository now pins the official Second Life Viewer 133-bone hierarchy and validates explicit source-to-SL joint maps. This is not yet a calibrated retargeter: bind-pose corrections, hierarchy-aware rotation conversion, and provider-specific axis/unit fixtures are still required.
 
 ### 2.2 Plan ahead; generate missing material before shooting
 
