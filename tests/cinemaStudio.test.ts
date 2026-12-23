@@ -86,3 +86,31 @@ describe("Cinema Studio contracts", () => {
     );
   });
 });
+
+
+describe("Cinema take lifecycle", () => {
+  it("creates sequential retakes without overwriting earlier takes", async () => {
+    const { createRetake } = await import("../packages/cinema-studio/src/takeLifecycle.js");
+    const result = createRetake(project, "shot-1", "take-2", "2026-12-23T01:00:00.000Z");
+    expect(result.error).toBeUndefined();
+    expect(result.project.takes.map((take) => take.takeNumber)).toEqual([1, 2]);
+    expect(result.project.takes[0]?.status).toBe("planned");
+  });
+
+  it("enforces planned → recording → captured → approved", async () => {
+    const { transitionTake } = await import("../packages/cinema-studio/src/takeLifecycle.js");
+    const started = transitionTake(project, "take-1", "recording", "2026-12-23T01:00:00.000Z");
+    expect(started.project.takes[0]?.startedAt).toBe("2026-12-23T01:00:00.000Z");
+    const captured = transitionTake(started.project, "take-1", "captured", "2026-12-23T01:01:00.000Z", "captures/take-1.mp4");
+    expect(captured.project.takes[0]?.captureUri).toBe("captures/take-1.mp4");
+    const approved = transitionTake(captured.project, "take-1", "approved", "2026-12-23T01:02:00.000Z");
+    expect(approved.project.takes[0]?.status).toBe("approved");
+  });
+
+  it("does not allow restarting a captured take; create a new retake instead", async () => {
+    const { transitionTake } = await import("../packages/cinema-studio/src/takeLifecycle.js");
+    const invalid = transitionTake(project, "take-1", "approved", "2026-12-23T01:00:00.000Z");
+    expect(invalid.error).toContain("invalid take transition");
+    expect(invalid.project).toBe(project);
+  });
+});
