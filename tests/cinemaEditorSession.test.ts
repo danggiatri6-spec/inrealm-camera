@@ -66,12 +66,13 @@ describe("Cinema editor session", () => {
     session = updateTransformPreview(session, moved);
     expect(session.project.scenes[0]!.assets[0]!.transform.position).toEqual([0, 0, 0]);
     session = commitTransformPreview(session, (current, preview) => {
-      if (preview.selection.kind !== "asset") return current;
+      const selection = preview.selection;
+      if (selection.kind !== "asset") return current;
       return {
         ...current,
-        scenes: current.scenes.map(scene => scene.id !== preview.selection.sceneId ? scene : ({
+        scenes: current.scenes.map(scene => scene.id !== selection.sceneId ? scene : ({
           ...scene,
-          assets: scene.assets.map(asset => asset.id !== preview.selection.assetId
+          assets: scene.assets.map(asset => asset.id !== selection.assetId
             ? asset : { ...asset, transform: preview.current }),
         })),
       };
