@@ -14,8 +14,10 @@
     <div class="top-actions">
       <button id="new-project" class="quiet">新建</button>
       <button id="import-project" class="quiet">导入项目</button>
+      <button id="import-glb" class="quiet">导入 GLB</button>
       <button id="export-project" class="primary">导出项目 JSON</button>
       <input id="file-input" type="file" accept=".json,application/json" hidden>
+      <input id="glb-input" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden>
     </div>
   </header>
   <main class="workspace">
@@ -44,8 +46,8 @@
         </div>
         <div class="stage-actions"><button id="zoom-out" title="缩小">−</button><span id="zoom-label">100%</span><button id="zoom-in" title="放大">＋</button><button id="frame-stage" title="适合舞台">适合舞台</button></div>
       </div>
-      <div class="canvas-wrap"><canvas id="stage" aria-label="电影舞台编辑画布"></canvas><div class="canvas-tip">拖动对象调整位置 · 选中对象后可在右侧修改参数</div></div>
-      <div class="stage-status"><span id="selection-status">未选择对象</span><span>顶视等距预览 · 单位：米</span><span id="stage-size">舞台 12 × 8 m</span></div>
+      <div class="canvas-wrap"><div id="stage" aria-label="电影舞台三维编辑视口"></div><div class="canvas-tip">拖动对象调整位置 · 选中对象后可在右侧修改参数</div></div>
+      <div class="stage-status"><span id="selection-status">未选择对象</span><span>实时 3D 视口 · 单位：米</span><span id="stage-size">舞台 12 × 8 m</span></div>
     </section>
     <aside class="sidebar right">
       <div class="panel-heading"><span>属性检查器</span><span class="muted">INSPECTOR</span></div>
@@ -66,7 +68,7 @@
       <div class="section-rule"></div>
       <div class="panel-heading compact"><span>舞台设置</span><span class="muted">STAGE</span></div>
       <div class="vector-fields stage-fields"><label>宽度 m<input id="stage-width" type="number" min="1" max="100" step="1" value="12"></label><label>深度 m<input id="stage-depth" type="number" min="1" max="100" step="1" value="8"></label></div>
-      <p class="hint small-hint">当前为轻量布景编辑器。Avatar 演员、摄影机视口和镜头时间轴将在后续接入。</p>
+      <p class="hint small-hint">支持 GLB/GLTF 模型导入；Avatar 演员、摄影机视口和镜头时间轴将在后续接入。</p>
     </aside>
   </main>
   <script type="module" src="./studio.js"></script>
