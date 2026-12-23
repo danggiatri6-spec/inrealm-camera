@@ -52,7 +52,8 @@ describe("unified motion asset library", () => {
     library.registerSkeletonProfile(skeleton);
     await library.save(motion("reject-me", "wave"));
     library.reject("reject-me", "bad hand pose");
-    await library.save(motion("archive-me", "sit"));
+    const archiveMotion = motion("archive-me", "sit");
+    await library.save({ ...archiveMotion, frames: [archiveMotion.frames[0]!, { ...archiveMotion.frames[1]!, root: { position: [0.3, 0, 0], rotation: [0, 0, 0, 1] } }] });
     library.approve("archive-me");
     library.archive("archive-me");
     expect(await library.search({ intent: "", skeletonProfileId: skeleton.id })).toHaveLength(0);
