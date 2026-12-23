@@ -58,4 +58,16 @@ describe("BVH ingestion", () => {
       id: "motion", actorId: "actor",
     })).toThrow("root joint");
   });
+  it("supports signed axis remapping for source-to-target up-axis conversion", () => {
+    const shifted = sample.replace("1 0 0 10 0 0", "1 2 3 10 0 0");
+    const document = parseBvh(shifted);
+    const result = bvhToMotionSegment(document, {
+      id: "sl-avatar-v1", version: "1", joints: ["pelvis", "spine", "head"],
+    }, { id: "motion-axis", actorId: "actor-1" }, {
+      jointMap: { Hips: "pelvis", Spine: "spine", Head: "head" },
+      translationScale: 1,
+      positionAxisMap: [1, 3, -2],
+    });
+    expect(result.segment.frames[1]?.root?.position).toEqual([1, 3, -2]);
+  });
 });
