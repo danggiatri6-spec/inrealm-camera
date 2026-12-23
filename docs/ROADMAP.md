@@ -32,11 +32,12 @@ This roadmap follows the detailed design and acceptance criteria in [IMPLEMENTAT
 **Gate:** a sample screenplay produces an editable timeline and queues missing actions before rehearsal.
 
 ## M3 — model providers and live transitions
-- [ ] Verify Kimodo hosted deployment, weights/dependency licenses, commercial-use terms, output formats, and skeleton compatibility
-- [ ] Select and configure a hosted motion provider (API intentionally left blank)
+- [ ] Verify Replicate-hosted Kimodo stability, weights/dependency licenses, commercial-use terms, output formats, and skeleton compatibility
+- [ ] Implement Kimodo as the first hosted motion pre-generation provider candidate (API credentials/config remain disabled until verified)
+- [ ] Benchmark actual cost per request and per accepted motion asset; use US$10–20 per 45-minute episode only as a provisional budget target, not a guaranteed price
 - [ ] Add server-side provider credential handling, usage/cost ledger, budgets, idempotency, bounded retries, and caching
-- [ ] Keep Uthana as an optional benchmark/fallback provider; do not make Uthana 3.0 a release prerequisite
-- [ ] Keep Wan 2.1 in a separate video-generation/post-production integration track
+- [ ] Keep Uthana 3.0 optional for quality benchmarking or exceptional actions; do not make it a release prerequisite
+- [ ] Keep Wan 2.1 in a separate video-generation/post-production integration track; it generates video, not reusable skeletal animation
 - [ ] Add `game_permanent` and `cinema_preview` quality profiles
 - [ ] First pre-generation provider adapter
 - [ ] First pose-conditioned live-transition provider adapter
