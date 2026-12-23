@@ -16,7 +16,7 @@ This roadmap follows the detailed design and acceptance criteria in [IMPLEMENTAT
 ## M1 — unified motion library
 - [x] Initial asset manifest, review/approve/reject/archive lifecycle, provenance, and configurable canonical skeleton profile registration
 - [x] Initial BVH parser and canonical conversion boundary
-- [x] Official Second Life Viewer skeleton hierarchy snapshot (133 unique bones; source commit pinned)
+- [x] Official Second Life Viewer skeleton snapshot (133 unique bones, hierarchy, reference bind transforms, aliases, connectivity, and base/extended support tiers; source commit pinned)
 - [x] Explicit source-to-SL retarget profile validation (exact target names, duplicate-target rejection, and `mPelvis` root check)
 - [x] Retarget profile support for global and per-joint basis corrections (calibration values intentionally unset)
 - [ ] Production retarget calibration: derive bind-pose corrections, verify hierarchy-aware rotation conversion, provider-specific axis/units, and representative real BVH fixtures
