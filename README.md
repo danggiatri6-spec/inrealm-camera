@@ -15,7 +15,7 @@ The system prepares performances from a screenplay, searches reusable motion ass
 - Cost-aware generation: search and reuse approved motion assets before generating; record provider usage and actual costs.
 - Film-oriented quality: prioritize performance intent, staging, continuity, and repeatability; visual imperfections can be addressed in post.
 - Reproducibility: record prompts, model/provider versions, seeds, constraints, and generated asset hashes.
-- Real SL rig source: the ingest package contains the 133-bone hierarchy extracted from the official Second Life Viewer skeleton XML, with its source commit recorded.
+- Real SL rig source: the ingest package contains all 133 official Viewer bones, hierarchy, reference bind transforms (`pos`/`rot`/`pivot`/`scale`), aliases, connectivity, and base/extended support tiers, with its source commit recorded. These are reference transforms; avatar shape sliders can change the evaluated rig.
 - Explicit retargeting: source BVH names must be mapped explicitly to exact SL joint names; unknown targets, duplicate destinations, and an incorrectly mapped root are rejected.
 - Calibration-ready conversion: global and per-joint basis corrections can be stored in versioned retarget profiles; correction values are not assumed until verified against real provider output and an SL Avatar.
 
