@@ -11,6 +11,8 @@ export interface ExplicitRetargetProfile {
   jointMap: Readonly<Record<string, string>>;
   /** Optional source-to-target basis rotation; identity is used only when omitted. */
   basisRotation?: Quat;
+  /** Per-source-joint basis corrections calibrated against SL bind pose. */
+  jointBasisRotations?: Readonly<Record<string, Quat>>;
   /** BVH translation units to meters. Defaults to the parser's documented 0.01. */
   translationScale?: number;
   /** Signed source axis indices for target X/Y/Z. */
@@ -72,5 +74,6 @@ export function retargetBvhToSl(
     ...(profile.translationScale === undefined ? {} : { translationScale: profile.translationScale }),
     ...(profile.positionAxisMap === undefined ? {} : { positionAxisMap: profile.positionAxisMap }),
     ...(profile.basisRotation === undefined ? {} : { basisRotation: profile.basisRotation }),
+    ...(profile.jointBasisRotations === undefined ? {} : { jointBasisRotations: profile.jointBasisRotations }),
   });
 }
