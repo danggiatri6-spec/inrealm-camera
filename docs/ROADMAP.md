@@ -15,13 +15,16 @@ This roadmap follows the detailed design and acceptance criteria in [IMPLEMENTAT
 
 ## M1 — unified motion library
 - [x] Initial asset manifest, review/approve/reject/archive lifecycle, provenance, and configurable canonical skeleton profile registration
-- [x] Initial BVH parser and canonical conversion boundary (real source-to-target rig map remains pending)
+- [x] Initial BVH parser and canonical conversion boundary
+- [x] Official Second Life Viewer skeleton hierarchy snapshot (133 unique bones; source commit pinned)
+- [x] Explicit source-to-SL retarget profile validation (exact target names, duplicate-target rejection, and `mPelvis` root check)
+- [ ] Production retarget calibration: bind-pose offsets, hierarchy-aware rotation conversion, provider-specific axis/units, and representative real BVH fixtures
 - [ ] AI-generated pose/BVH ingestion into the same asset model
 - [x] Deterministic metadata/tag search with stable ranking (lexical baseline; semantic/vector ranking remains future work)
 - [x] Unit fixtures and lifecycle/search/deduplication tests
 - [ ] Durable cloud persistence and original-source file storage
 
-**Gate:** imported BVH and AI-generated BVH use the same canonical asset/search/playback path. Current catalog is an in-memory reference adapter; production persistence and a verified SL/Imago retarget profile remain open.
+**Gate:** imported BVH and AI-generated BVH use the same canonical asset/search/playback path. Current catalog is an in-memory reference adapter. The official SL hierarchy and explicit mapping boundary now exist, but calibrated provider-to-SL retarget profiles and Imago runtime validation remain open.
 
 ## M2 — screenplay planner and pre-generation
 - [ ] MotionRequirement and shot/actor timeline schemas
