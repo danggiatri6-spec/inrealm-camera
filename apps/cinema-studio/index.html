@@ -30,8 +30,12 @@
         <button class="asset-button" data-kind="furniture"><span class="asset-icon furniture-icon"></span><span><b>家具</b><small>Furniture</small></span><i>＋</i></button>
         <button class="asset-button" data-kind="prop"><span class="asset-icon prop-icon"></span><span><b>手持/场景道具</b><small>Props</small></span><i>＋</i></button>
         <button class="asset-button" data-kind="light"><span class="asset-icon light-icon"></span><span><b>摄影灯</b><small>Light</small></span><i>＋</i></button>
+        <button id="add-camera" class="asset-button camera-button"><span class="asset-icon camera-icon"></span><span><b>摄影机</b><small>Cinema Camera</small></span><i>＋</i></button>
       </div>
       <div class="panel-heading scene-heading"><span>场景层级</span><span id="asset-count" class="count">0</span></div>
+      <div id="camera-tree" class="scene-tree camera-tree"></div>
+      <div class="panel-heading scene-heading"><span>镜头视图</span><span class="muted">CAMERA</span></div>
+      <button id="toggle-camera-view" class="quiet camera-view-button">切换摄影机取景</button>
       <div id="scene-tree" class="scene-tree"><div class="empty-tree">还没有布景。点击上方资源添加。</div></div>
       <div class="sidebar-footer">电影场景为独立副本<br>不与游戏世界实时联动</div>
     </aside>
@@ -62,13 +66,20 @@
         <div class="vector-fields"><label>X°<input id="rot-x" type="number" step="5"></label><label>Y°<input id="rot-y" type="number" step="5"></label><label>Z°<input id="rot-z" type="number" step="5"></label></div>
         <div class="section-title">尺寸 SCALE</div>
         <div class="vector-fields"><label>宽<input id="scale-x" type="number" min="0.1" step="0.1"></label><label>深<input id="scale-y" type="number" min="0.1" step="0.1"></label><label>高<input id="scale-z" type="number" min="0.1" step="0.1"></label></div>
-        <label class="visibility-row"><input id="asset-visible" type="checkbox"> 在舞台中显示</label>
+        <label class="visibility-row" id="asset-visibility-row"><input id="asset-visible" type="checkbox"> 在舞台中显示</label>
+        <section id="camera-inspector" hidden>
+          <div class="section-rule"></div><div class="section-title">镜头参数 LENS</div>
+          <label class="field-label">焦距（mm）</label><input id="camera-focal" class="text-input" type="number" min="8" max="300" step="1">
+          <label class="field-label">光圈（f/）</label><input id="camera-aperture" class="text-input" type="number" min="0.7" max="32" step="0.1">
+          <label class="field-label">传感器宽度（mm）</label><input id="camera-sensor" class="text-input" type="number" min="10" max="70" step="0.1">
+          <button id="camera-view-this" class="quiet camera-view-button">从此摄影机取景</button>
+        </section>
         <button id="delete-asset" class="danger-button">删除此对象</button>
       </section>
       <div class="section-rule"></div>
       <div class="panel-heading compact"><span>舞台设置</span><span class="muted">STAGE</span></div>
       <div class="vector-fields stage-fields"><label>宽度 m<input id="stage-width" type="number" min="1" max="100" step="1" value="12"></label><label>深度 m<input id="stage-depth" type="number" min="1" max="100" step="1" value="8"></label></div>
-      <p class="hint small-hint">支持 GLB/GLTF 模型导入；Avatar 演员、摄影机视口和镜头时间轴将在后续接入。</p>
+      <p class="hint small-hint">支持 GLB/GLTF 模型导入；Avatar 演员与镜头时间轴将在后续接入。</p>
     </aside>
   </main>
   <script type="module" src="./studio.js"></script>
