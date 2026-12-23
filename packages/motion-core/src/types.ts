@@ -130,6 +130,7 @@ export interface MotionAssetQuery {
   skeletonProfileId: string;
   durationRange?: readonly [number, number];
   tags?: readonly string[];
+  category?: string;
   emotion?: string;
   style?: string;
   direction?: string;
