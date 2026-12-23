@@ -77,6 +77,15 @@ export interface MotionIntent {
   durationHint?: number;
   emotion?: string;
   style?: string;
+  category?: string;
+  direction?: string;
+  startPose?: string;
+  endPose?: string;
+  intensity?: number;
+  speed?: number;
+  contacts?: readonly string[];
+  loopable?: boolean;
+  interruptible?: boolean;
   targetPosition?: Vec3;
   targetFacing?: Quat;
   lookAt?: Vec3;
