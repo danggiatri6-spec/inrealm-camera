@@ -39,6 +39,32 @@ describe("unified motion asset library", () => {
     })).toHaveLength(1);
   });
 
+  it("ranks by semantic intent, emotion, pose, direction, and intensity", async () => {
+    const library = new InMemoryMotionAssetLibrary();
+    library.registerSkeletonProfile(skeleton);
+    const hesitant = motion("turn-hesitant", "turn away slowly", ["reaction"]);
+    const angry = motion("turn-angry", "turn away quickly", ["reaction"]);
+    const unrelated = motion("wave", "wave hand", ["gesture"]);
+    await library.save({ ...hesitant, metadata: { ...hesitant.metadata, semantics: {
+      category: "turn", emotions: ["hesitant", "sad"], direction: "left",
+      startPose: "standing", endPose: "back-to-target", intensity: 0.25, speed: 0.2,
+    } } });
+    await library.save({ ...angry, metadata: { ...angry.metadata, semantics: {
+      category: "turn", emotions: ["angry"], direction: "right",
+      startPose: "standing", endPose: "back-to-target", intensity: 0.9, speed: 0.9,
+    } } });
+    await library.save(unrelated);
+    library.approve("turn-hesitant"); library.approve("turn-angry"); library.approve("wave");
+    const ranked = await library.searchRanked({
+      intent: "turn away", skeletonProfileId: skeleton.id,
+      category: "turn", emotion: "hesitant", direction: "left",
+      startPose: "standing", endPose: "back-to-target", intensity: 0.3, speed: 0.2,
+    });
+    expect(ranked.map((item) => item.segment.id)).toEqual(["turn-hesitant", "turn-angry"]);
+    expect(ranked[0]?.score).toBeGreaterThan(ranked[1]?.score ?? 0);
+    expect(ranked[0]?.reasons).toContain("emotion");
+  });
+
   it("rejects invalid skeleton data and duplicate motion content", async () => {
     const library = new InMemoryMotionAssetLibrary();
     library.registerSkeletonProfile(skeleton);
