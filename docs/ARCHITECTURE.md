@@ -29,10 +29,7 @@ A live instruction may require a transition that was not known during planning. 
 
 All model inference is performed through hosted APIs/cloud inference services. Provider credentials remain server-side; the browser and Avatar runtime never receive provider secrets. Provider adapters expose asynchronous jobs and normalized results, not vendor-specific scene mutations.
 
-Initial provider policy:
-- **Kimodo on Replicate** is the default candidate for text/action-conditioned skeletal motion pre-generation because its displayed per-run estimate has been substantially lower than Uthana 3.0. The deployment is community-hosted (`sprited/kimodo`), not an NVIDIA-operated hosted endpoint. Treat the displayed estimate (previously observed around **US$0.012 per run**) as provisional, not a guaranteed fixed price; measure actual billed cost by request and parameters.
-- **Uthana** is optional for quality benchmarking or exceptional actions that fail Kimodo review. Uthana 3.0 is not a default dependency because of its higher per-second pricing.
-- **Wan 2.1 I2V** belongs to the cinematic video/post-production path. Its 480p/720p output resolution is unrelated to skeletal animation quality and it does not replace BVH/GLB motion assets.
+Provider selection is intentionally deferred. No provider URL, API token, model ID, or billing configuration is required by the current Cinema Studio milestone. Keep capability interfaces provider-neutral; provider adapters remain dormant until the user chooses a service and supplies credentials. The existing Kimodo adapter is an isolated prototype only, not an active dependency or a product commitment. When APIs are added, they must be configured server-side and must not leak secrets to browser or Avatar clients.
 
 Every generation job must record provider, model/version, request parameters, duration/units, run ID, status, actual billed cost when available, retry count, and output hashes. The ingestion boundary is explicit: download provider outputs, parse BVH/GLB, validate source hierarchy/channels, map source joints to a versioned canonical skeleton, normalize units/axes/time, then run quality checks before an asset can enter the approved library. Raw provider files must remain immutable and available for reprocessing. Add per-project/per-episode budgets, configurable warning and hard limits, idempotency keys, request deduplication, and caching. A failed/retried request may still incur provider charges, so retries must be bounded and visible.
 
@@ -56,3 +53,9 @@ The AI model is not called once per rendered frame. Model inference runs asynchr
 ## Integration boundary
 
 This package owns neutral data and scheduling. Imago owns avatar-specific skeleton mapping, coordinate conventions, Three.js objects, and rendering. The inference service owns model loading and GPU execution. No model provider may import or mutate Imago scene objects.
+
+## Cinema Studio boundary
+
+Cinema Studio is a lightweight film-production workspace, not a second game-world editor. It owns film projects, cinema-only sets, cast/Avatar references, cameras, shot blocking, dialogue/motion track references, takes, and retake history. A film set may consist only of a backdrop, a few props, furniture, and a small usable stage area; collision and navigation are optional.
+
+Scene origins are explicit: `cinema-built` for a purpose-built minimal set, `glb-import` for imported film assets, and `world-snapshot` for a detached copy of an existing world. A world snapshot is copied into the film project and must not remain live-linked to, or mutate, the source game world. Cinema scenes are not automatically promoted to game worlds. The editor workflow is: project → scene/set → cast → camera → shot/blocking → rehearsal → take → review/retake → capture export. Camera and scene contracts are renderer-neutral; the UI/runtime adapter can later bind them to the InRealm viewer.
