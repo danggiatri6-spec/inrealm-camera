@@ -4421,3 +4421,12 @@ export const SL_NATIVE_SKELETON: SkeletonProfile = {
 
 export const SL_SKELETON_PARENT_BY_JOINT: Readonly<Record<string, string | null>> =
   Object.fromEntries(SL_SKELETON_JOINTS.map((joint) => [joint.name, joint.parent]));
+/** Reference bind transforms from the pinned viewer XML, in viewer-local meters/Euler degrees. */
+export const SL_BIND_POSE_BY_JOINT: Readonly<Record<string, SlSkeletonJoint>> =
+  Object.fromEntries(SL_SKELETON_JOINTS.map((joint) => [joint.name, joint]));
+
+export const SL_BASE_JOINTS: readonly string[] =
+  SL_SKELETON_JOINTS.filter((joint) => joint.support === "base").map((joint) => joint.name);
+
+export const SL_EXTENDED_JOINTS: readonly string[] =
+  SL_SKELETON_JOINTS.filter((joint) => joint.support === "extended").map((joint) => joint.name);
