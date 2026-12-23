@@ -18,7 +18,8 @@ This roadmap follows the detailed design and acceptance criteria in [IMPLEMENTAT
 - [x] Initial BVH parser and canonical conversion boundary
 - [x] Official Second Life Viewer skeleton hierarchy snapshot (133 unique bones; source commit pinned)
 - [x] Explicit source-to-SL retarget profile validation (exact target names, duplicate-target rejection, and `mPelvis` root check)
-- [ ] Production retarget calibration: bind-pose offsets, hierarchy-aware rotation conversion, provider-specific axis/units, and representative real BVH fixtures
+- [x] Retarget profile support for global and per-joint basis corrections (calibration values intentionally unset)
+- [ ] Production retarget calibration: derive bind-pose corrections, verify hierarchy-aware rotation conversion, provider-specific axis/units, and representative real BVH fixtures
 - [ ] AI-generated pose/BVH ingestion into the same asset model
 - [x] Deterministic metadata/tag search with stable ranking (lexical baseline; semantic/vector ranking remains future work)
 - [x] Unit fixtures and lifecycle/search/deduplication tests
