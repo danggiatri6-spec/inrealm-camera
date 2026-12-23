@@ -34,7 +34,7 @@ Initial provider policy:
 - **Uthana** is optional for quality benchmarking or exceptional actions that fail Kimodo review. Uthana 3.0 is not a default dependency because of its higher per-second pricing.
 - **Wan 2.1 I2V** belongs to the cinematic video/post-production path. Its 480p/720p output resolution is unrelated to skeletal animation quality and it does not replace BVH/GLB motion assets.
 
-Every generation job must record provider, model/version, request parameters, duration/units, run ID, status, actual billed cost when available, retry count, and output hashes. Add per-project/per-episode budgets, configurable warning and hard limits, idempotency keys, request deduplication, and caching. A failed/retried request may still incur provider charges, so retries must be bounded and visible.
+Every generation job must record provider, model/version, request parameters, duration/units, run ID, status, actual billed cost when available, retry count, and output hashes. The ingestion boundary is explicit: download provider outputs, parse BVH/GLB, validate source hierarchy/channels, map source joints to a versioned canonical skeleton, normalize units/axes/time, then run quality checks before an asset can enter the approved library. Raw provider files must remain immutable and available for reprocessing. Add per-project/per-episode budgets, configurable warning and hard limits, idempotency keys, request deduplication, and caching. A failed/retried request may still incur provider charges, so retries must be bounded and visible.
 
 ## Game and cinema production profiles
 
