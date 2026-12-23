@@ -25,6 +25,22 @@ Analyze the screenplay into actor beats. Search the motion library using semanti
 ### During performance
 A live instruction may require a transition that was not known during planning. The scheduler snapshots recent poses and motion context, requests a short continuation/transition from a provider, validates the response, and queues it in a playback buffer. The currently playing motion continues until the queued segment is ready.
 
+## Hosted provider and cost-control boundary
+
+All model inference is performed through hosted APIs/cloud inference services. Provider credentials remain server-side; the browser and Avatar runtime never receive provider secrets. Provider adapters expose asynchronous jobs and normalized results, not vendor-specific scene mutations.
+
+Initial provider policy:
+- **Kimodo on Replicate** is the default candidate for text/action-conditioned skeletal motion pre-generation because its displayed per-run estimate has been substantially lower than Uthana 3.0. The deployment is community-hosted (`sprited/kimodo`), not an NVIDIA-operated hosted endpoint. Treat the displayed estimate (previously observed around **US$0.012 per run**) as provisional, not a guaranteed fixed price; measure actual billed cost by request and parameters.
+- **Uthana** is optional for quality benchmarking or exceptional actions that fail Kimodo review. Uthana 3.0 is not a default dependency because of its higher per-second pricing.
+- **Wan 2.1 I2V** belongs to the cinematic video/post-production path. Its 480p/720p output resolution is unrelated to skeletal animation quality and it does not replace BVH/GLB motion assets.
+
+Every generation job must record provider, model/version, request parameters, duration/units, run ID, status, actual billed cost when available, retry count, and output hashes. Add per-project/per-episode budgets, configurable warning and hard limits, idempotency keys, request deduplication, and caching. A failed/retried request may still incur provider charges, so retries must be bounded and visible.
+
+## Game and cinema production profiles
+
+- `game_permanent`: prioritize reusable, stable skeletal assets; validate skeleton mapping, root motion, foot sliding, loop seams, joint continuity, sample timing, and repeatable reload. Preserve original provider output, normalized/retargeted derivatives, model provenance, and review history. A 720p video preview may be generated separately, but it is not an animation-quality setting.
+- `cinema_preview`: prioritize action semantics, blocking, emotional beat, timing, and continuity. Use inexpensive previews and allow minor visual imperfections that can be repaired during AI video post. The underlying motion remains a skeletal asset; video resolution (e.g. 480p preview or higher-quality final video) is an independent setting.
+
 ## Hard real-time boundary
 
 The AI model is not called once per rendered frame. Model inference runs asynchronously and returns a time-stamped pose segment. The host runtime samples that segment at the render/update rate. The Avatar adapter is the only layer allowed to write to the host skeleton.
