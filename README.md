@@ -27,7 +27,7 @@ The system prepares performances from a screenplay, searches reusable motion ass
 
 - packages/motion-core: shared motion contracts, scheduler, and buffered runtime primitives.
 - packages/motion-ingest: BVH parsing and initial motion-quality checks.
-- packages/cinema-studio: provider-neutral film project, scene, cast, camera, shot, and take contracts.
+- packages/cinema-studio: provider-neutral film project contracts, immutable scene/actor/camera editing operations, and take/retake lifecycle.
 - packages/replicate-kimodo: isolated adapter prototype; not configured or enabled for production.
 - docs/: architecture, screenplay-to-motion workflow, and implementation plan.
 
