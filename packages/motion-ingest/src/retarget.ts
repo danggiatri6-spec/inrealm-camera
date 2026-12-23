@@ -64,8 +64,8 @@ export function retargetBvhToSl(
   return bvhToMotionSegment(document, SL_NATIVE_SKELETON, identity, {
     jointMap: profile.jointMap,
     strictJointMap: options.strictJointMap ?? false,
-    translationScale: profile.translationScale,
-    positionAxisMap: profile.positionAxisMap,
-    basisRotation: profile.basisRotation,
+    ...(profile.translationScale === undefined ? {} : { translationScale: profile.translationScale }),
+    ...(profile.positionAxisMap === undefined ? {} : { positionAxisMap: profile.positionAxisMap }),
+    ...(profile.basisRotation === undefined ? {} : { basisRotation: profile.basisRotation }),
   });
 }
