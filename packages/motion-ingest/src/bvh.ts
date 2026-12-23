@@ -22,6 +22,8 @@ export interface BvhParseOptions {
   positionAxisMap?: readonly [number, number, number];
   /** Optional source-to-target basis rotation, applied by quaternion conjugation. */
   basisRotation?: Quat;
+  /** Per-source-joint basis corrections, calibrated against the target bind pose. */
+  jointBasisRotations?: Readonly<Record<string, Quat>>;
   strictJointMap?: boolean;
   /** Provenance supplied by the importer; never inferred from the file extension. */
   source?: MotionSegment["source"];
@@ -169,6 +171,14 @@ export function bvhToMotionSegment(
   if (basisLength < 1e-8) throw new Error("basisRotation must be a non-zero quaternion");
   const basis: Quat = rawBasis.map((value) => value / basisLength) as unknown as Quat;
   const basisInverse: Quat = [-basis[0], -basis[1], -basis[2], basis[3]];
+  const jointCorrections = new Map<string, { basis: Quat; inverse: Quat }>();
+  for (const [joint, rawCorrection] of Object.entries(options.jointBasisRotations ?? {})) {
+    if (!rawCorrection.every(Number.isFinite)) throw new Error(`Invalid joint basis correction for ${joint}`);
+    const length = Math.hypot(...rawCorrection);
+    if (length < 1e-8) throw new Error(`Joint basis correction for ${joint} must be non-zero`);
+    const correction = rawCorrection.map((value) => value / length) as unknown as Quat;
+    jointCorrections.set(joint, { basis: correction, inverse: [-correction[0], -correction[1], -correction[2], correction[3]] });
+  }
   if (!Number.isFinite(scale) || scale <= 0) throw new Error("translationScale must be positive and finite");
   const mappedAxes = axisMap.map(Math.abs);
   if (mappedAxes.some((axis) => !Number.isInteger(axis) || axis < 1 || axis > 3) ||
@@ -192,8 +202,11 @@ export function bvhToMotionSegment(
   const frames = document.channelFrames.map((values, index) => {
     const rotations = new Map<string, Quat>();
     visit(document.root, values, 0, rotations);
-    if (options.basisRotation) {
-      for (const [name, rotation] of rotations) rotations.set(name, multiply(multiply(basis, rotation), basisInverse));
+    for (const [name, rotation] of rotations) {
+      const converted = options.basisRotation ? multiply(multiply(basis, rotation), basisInverse) : rotation;
+      const correction = jointCorrections.get(name);
+      if (correction) rotations.set(name, multiply(multiply(correction.basis, converted), correction.inverse));
+      else if (options.basisRotation) rotations.set(name, converted);
     }
     const joints = sourceNames.slice(1).flatMap((sourceName) => {
       const joint = mapName(sourceName);
