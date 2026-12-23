@@ -9,13 +9,13 @@ This roadmap follows the detailed design and acceptance criteria in [IMPLEMENTAT
 - [x] Playback hand-off buffer
 - [x] Initial asset planning classifier
 - [x] Screenplay actor-beat contract
-- [ ] Add package-level tests and CI
+- [x] Add package-level tests and CI
 
 **Gate:** core remains independent of Three.js/inference frameworks; invalid segments are rejected; playback never waits for inference.
 
 ## M1 — unified motion library
 - [ ] Asset manifest, lifecycle, provenance, canonical skeleton profiles
-- [ ] BVH import, normalization, and retargeting boundary
+- [x] Initial BVH parser and canonical conversion boundary (real source-to-target rig map remains pending)
 - [ ] AI-generated pose/BVH ingestion into the same asset model
 - [ ] Deterministic metadata search and ranked matching
 - [ ] Fixture assets and library tests
@@ -33,7 +33,7 @@ This roadmap follows the detailed design and acceptance criteria in [IMPLEMENTAT
 
 ## M3 — model providers and live transitions
 - [ ] Verify Kimodo hosted deployment, weights/dependency licenses, commercial-use terms, output formats, and skeleton compatibility
-- [ ] Implement Replicate Kimodo as the first hosted pre-generation provider adapter
+- [ ] Select and configure a hosted motion provider (API intentionally left blank)
 - [ ] Add server-side provider credential handling, usage/cost ledger, budgets, idempotency, bounded retries, and caching
 - [ ] Keep Uthana as an optional benchmark/fallback provider; do not make Uthana 3.0 a release prerequisite
 - [ ] Keep Wan 2.1 in a separate video-generation/post-production integration track
@@ -54,11 +54,15 @@ This roadmap follows the detailed design and acceptance criteria in [IMPLEMENTAT
 
 **Gate:** motion-core drives an Imago avatar without importing Three.js or Imago scene internals.
 
-## M5 — director and film workflow
-- [ ] Shot/actor timeline editor
-- [ ] Motion candidate review and variant comparison
-- [ ] Blocking, gaze, emotion, and timing controls
-- [ ] Retake/version management and continuity checks
-- [ ] Capture markers and downstream post-production export manifest
+## M5 — Cinema Studio foundation and director workflow
+- [x] Provider-neutral film project, scene, cast, camera, shot, blocking, and take contracts
+- [x] Project/shot reference validation
+- [ ] Lightweight set editor (backdrop, props, furniture, stage bounds)
+- [ ] Avatar picker and cast/role assignment
+- [ ] Camera placement, lens settings, and camera presets
+- [ ] Shot list and actor blocking editor
+- [ ] Rehearsal timeline and take/retake versioning
+- [ ] Capture/export manifest for downstream post-production
+- [ ] Detached world-snapshot import without mutating the source world
 
-**Gate:** directors can revise one beat, preserve unaffected work, and reproduce a retake.
+**Gate:** a director can create a small film-only set, cast Avatar actors, block a shot, select a camera, record multiple takes, and reproduce an approved take.
