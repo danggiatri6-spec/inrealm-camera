@@ -15,5 +15,6 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - run: node --check apps/cinema-studio/studio.js
       - run: npm run typecheck
       - run: npm test
