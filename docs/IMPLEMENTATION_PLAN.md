@@ -284,3 +284,8 @@ CI should run formatting/linting once configured, TypeScript typecheck, and unit
 6. Evaluate model candidates and implement one provider at a time.
 7. Add pose-conditioned live transition generation with buffered playback.
 8. Integrate through the Imago AvatarDriver adapter only after the core passes tests.
+
+
+## Current Cinema Studio editor foundation (implemented)
+
+The renderer-neutral editor session now provides object selection, select/move/rotate/scale tool state, validated grid and angle snapping settings, transform preview with commit/cancel, and bounded undo/redo history. A gizmo drag is committed as one immutable project edit rather than recording each pointer movement. This is the interaction-state foundation only: the browser stage viewport, visible transform gizmos, drag-and-drop asset placement, camera preview, timeline UI, and capture/export UI remain future work.
