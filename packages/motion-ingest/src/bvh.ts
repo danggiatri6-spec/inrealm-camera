@@ -23,6 +23,12 @@ export interface BvhParseOptions {
   /** Optional source-to-target basis rotation, applied by quaternion conjugation. */
   basisRotation?: Quat;
   strictJointMap?: boolean;
+  /** Provenance supplied by the importer; never inferred from the file extension. */
+  source?: MotionSegment["source"];
+  provider?: string;
+  modelVersion?: string;
+  intent?: string;
+  tags?: readonly string[];
 }
 export interface BvhParseResult {
   document: BvhDocument;
@@ -157,13 +163,25 @@ export function bvhToMotionSegment(
 ): BvhParseResult {
   const scale = options.translationScale ?? 0.01;
   const axisMap: readonly [number, number, number] = options.positionAxisMap ?? [1, 2, 3];
-  const basis: Quat = options.basisRotation ?? [0, 0, 0, 1];
+  const rawBasis: Quat = options.basisRotation ?? [0, 0, 0, 1];
+  if (!rawBasis.every(Number.isFinite)) throw new Error("basisRotation must contain finite values");
+  const basisLength = Math.hypot(...rawBasis);
+  if (basisLength < 1e-8) throw new Error("basisRotation must be a non-zero quaternion");
+  const basis: Quat = rawBasis.map((value) => value / basisLength) as unknown as Quat;
   const basisInverse: Quat = [-basis[0], -basis[1], -basis[2], basis[3]];
   if (!Number.isFinite(scale) || scale <= 0) throw new Error("translationScale must be positive and finite");
+  for (const axis of axisMap) {
+    if (!Number.isInteger(axis) || axis === 0 || Math.abs(axis) > 3) {
+      throw new Error("positionAxisMap entries must be signed axis indices ±1, ±2, or ±3");
+    }
+  }
   const canonical = new Set(skeleton.joints);
   const sourceNames: string[] = [];
   const collect = (node: BvhNode): void => { sourceNames.push(node.name); node.children.forEach(collect); };
   collect(document.root);
+  if (new Set(sourceNames).size !== sourceNames.length) {
+    throw new Error("BVH joint names must be unique for explicit retargeting");
+  }
   const mapName = (name: string): string | undefined => options.jointMap?.[name] ?? (canonical.has(name) ? name : undefined);
   const unmappedJoints = sourceNames.filter((name) => !mapName(name));
   if (options.strictJointMap && unmappedJoints.length) {
@@ -199,8 +217,15 @@ export function bvhToMotionSegment(
     duration,
     sampleRate: 1 / document.frameTime,
     frames,
-    source: "ai-generated",
-    metadata: { provider: "replicate", modelVersion: "sprited/kimodo" },
+    source: options.source ?? "ai-generated",
+    ...(options.intent || options.provider || options.modelVersion || options.tags ? {
+      metadata: {
+        ...(options.intent ? { intent: options.intent } : {}),
+        ...(options.provider ? { provider: options.provider } : {}),
+        ...(options.modelVersion ? { modelVersion: options.modelVersion } : {}),
+        ...(options.tags ? { tags: [...options.tags] } : {}),
+      },
+    } : {}),
   };
   return { document, segment, unmappedJoints };
 }
