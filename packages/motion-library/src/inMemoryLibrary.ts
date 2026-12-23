@@ -113,7 +113,7 @@ export class InMemoryMotionAssetLibrary implements MotionAssetLibrary {
   }
 
   async search(query: MotionAssetQuery): Promise<readonly MotionSegment[]> {
-    const tokens = tokenize(query.intent);
+    const tokens = [...tokenize(query.intent)];
     const requestedTags = new Set((query.tags ?? []).map(normalize));
     return [...this.manifests.values()]
       .filter((manifest) => manifest.lifecycle === "approved")
