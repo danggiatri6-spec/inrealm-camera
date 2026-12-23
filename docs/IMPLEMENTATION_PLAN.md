@@ -147,17 +147,19 @@ Preserve original source files. Normalization and retargeting create derived ver
 
 All AI inference must use hosted APIs/cloud inference services. Do not require the user to install model weights, run a local inference server, or own/manage a local GPU. The InRealm Camera backend is the secure gateway: provider API keys are stored as server-side secrets and never exposed to browser code or Avatar clients. Jobs are asynchronous and return normalized assets/status to the application.
 
-### 5.2 Provider/API integration — intentionally left blank for now
+### 5.2 Provider/API integration — first provider direction selected; credentials remain blank
 
-Do not select, activate, or require a model provider during the Cinema Studio foundation phase. Leave provider base URLs, model IDs, API tokens, pricing assumptions, and provider-specific request fields unconfigured. The application must remain usable for scene building, Avatar placement, camera setup, shot blocking, timeline editing, and recording with existing/imported motion assets.
+The first motion-generation provider candidate is Replicate-hosted `sprited/kimodo`, intended for screenplay pre-generation, action variants, and motion-library growth. It is a community-hosted deployment, not an NVIDIA-operated hosted endpoint; verify hosting reliability, output formats, skeleton compatibility, model/weight/dependency licenses, and commercial-use terms before production. Do not hard-code the provider into motion-core.
 
-Keep narrow provider-neutral interfaces for future capabilities:
-- screenplay analysis;
-- motion generation and motion continuation;
-- dialogue/audio generation;
-- video post-production.
+Uthana 3.0 is optional for later benchmarking or rare actions that Kimodo cannot meet; it is not required for the first release because its per-second pricing is comparatively high. Wan 2.1 image-to-video is a separate video generation/post-production provider and does not replace skeletal BVH/GLB animation assets.
 
-Each capability starts in `not-configured` state. No browser-side secrets, automatic API calls, or implicit paid requests are permitted. When the user later chooses a provider, configure it through a server-side gateway with explicit credential management, budgets, usage logging, and a test mode. The existing Kimodo integration is only an isolated technical prototype and must not be treated as the selected or enabled provider.
+This is a selection direction, not an activated integration. Keep API endpoint, model version, API token, and billing settings unconfigured until the hosted API is tested and credentials are supplied. The application must remain usable for scene building, Avatar placement, camera setup, shot blocking, timeline editing, and recording with existing/imported motion assets. All provider keys stay server-side; no browser-side secrets, automatic paid requests, or local model/GPU deployment.
+
+### 5.3 Cost target and measurement
+
+Use a preliminary planning target of **US$10–20 in Kimodo generation charges per 45-minute episode**, assuming strong reuse of approved library clips and pre-generation of only missing actions. This is not a guaranteed estimate: actual costs depend on model-page pricing, request parameters, output count, retries, and the number of candidates rejected during review. Start with a small benchmark batch and calculate cost per accepted motion asset, not just cost per API call.
+
+The cost ledger must record provider/model version, request and output units, run ID, actual billed cost when available, retry count, cache/library hit, accepted/rejected status, and episode/project attribution. Include configurable warning and hard budget limits, idempotency, deduplication, caching, and bounded retries.
 
 ## 6. Runtime and quality requirements
 
