@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseBvh } from "../packages/motion-ingest/src/bvh.js";
 import { retargetBvhToSl, validateRetargetProfile, type ExplicitRetargetProfile } from "../packages/motion-ingest/src/retarget.js";
-import { SL_NATIVE_SKELETON, SL_SKELETON_JOINTS, SL_SKELETON_PARENT_BY_JOINT, SL_SKELETON_SOURCE_COMMIT } from "../packages/motion-ingest/src/slSkeleton.js";
+import { SL_BASE_JOINTS, SL_BIND_POSE_BY_JOINT, SL_EXTENDED_JOINTS, SL_NATIVE_SKELETON, SL_SKELETON_JOINTS, SL_SKELETON_PARENT_BY_JOINT, SL_SKELETON_SOURCE_COMMIT } from "../packages/motion-ingest/src/slSkeleton.js";
 
 const bvh = `HIERARCHY
 ROOT Hips
@@ -44,6 +44,16 @@ describe("official SL skeleton retarget boundary", () => {
   expect(SL_SKELETON_JOINTS[0]).toMatchObject({ name: "mPelvis", parent: null, support: "base" });
   expect(SL_SKELETON_PARENT_BY_JOINT.mTorso).toBe("mSpine2");
   expect(SL_SKELETON_SOURCE_COMMIT).toMatch(/^[a-f0-9]{40}$/);
+ });
+ it("retains official bind transforms and distinguishes base from extended joints", () => {
+  expect(SL_BIND_POSE_BY_JOINT.mPelvis?.position).toEqual([0, 0, 1.067]);
+  expect(SL_BIND_POSE_BY_JOINT.mPelvis?.pivot).toEqual([0, 0, 1.067015]);
+  expect(SL_BIND_POSE_BY_JOINT.mHead?.parent).toBe("mNeck");
+  expect(SL_BASE_JOINTS).toContain("mPelvis");
+  expect(SL_BASE_JOINTS).toContain("mHead");
+  expect(SL_EXTENDED_JOINTS).toContain("mFaceJaw");
+  expect(SL_EXTENDED_JOINTS).toContain("mHandIndex1Left");
+  expect(SL_BASE_JOINTS.length + SL_EXTENDED_JOINTS.length).toBe(133);
  });
  it("validates exact target names and rejects duplicate target mappings", () => {
   expect(validateRetargetProfile(profile).valid).toBe(true);
