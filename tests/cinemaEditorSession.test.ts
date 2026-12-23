@@ -1,169 +1,90 @@
-import type { CinemaProject, Transform3D } from "./types.js";
+import { describe, expect, it } from "vitest";
+import {
+  applyEditorEdit,
+  beginTransformPreview,
+  canRedoEditorEdit,
+  canUndoEditorEdit,
+  cancelTransformPreview,
+  commitTransformPreview,
+  createCinemaEditorSession,
+  redoEditorEdit,
+  selectEditorObject,
+  setEditorSnap,
+  setEditorTool,
+  undoEditorEdit,
+  updateTransformPreview,
+} from "../packages/cinema-studio/src/editorSession.js";
+import type { CinemaProject, Transform3D } from "../packages/cinema-studio/src/types.js";
 
-export type CinemaEditorTool = "select" | "move" | "rotate" | "scale";
-export type CinemaEditorSelection =
-  | { kind: "asset"; sceneId: string; assetId: string }
-  | { kind: "actor"; shotId: string; actorId: string }
-  | { kind: "camera"; cameraId: string }
-  | { kind: "shot"; shotId: string };
+const project: CinemaProject = {
+  id: "p", name: "Film", frameRate: 24, resolution: { width: 1920, height: 1080 },
+  scenes: [{ id: "s", name: "Stage", origin: "cinema-built", assets: [{
+    id: "wall", name: "Wall", kind: "backdrop",
+    transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    visible: true, collisionEnabled: false,
+  }] }],
+  cast: [], cameras: [], shots: [], takes: [], version: 1,
+  createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z",
+};
 
-export interface CinemaEditorSnap {
-  gridEnabled: boolean;
-  gridSize: number;
-  angleEnabled: boolean;
-  angleStepRadians: number;
-}
+const moved: Transform3D = { position: [2, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] };
 
-export interface TransformPreview {
-  selection: Extract<CinemaEditorSelection, { kind: "asset" | "actor" }>;
-  original: Transform3D;
-  current: Transform3D;
-}
+describe("Cinema editor session", () => {
+  it("tracks selection, tool and validated snap settings", () => {
+    let session = createCinemaEditorSession(project);
+    session = selectEditorObject(session, { kind: "asset", sceneId: "s", assetId: "wall" });
+    session = setEditorTool(session, "move");
+    session = setEditorSnap(session, { gridSize: 0.5, angleEnabled: false });
+    expect(session.selection?.kind).toBe("asset");
+    expect(session.tool).toBe("move");
+    expect(session.snap).toMatchObject({ gridSize: 0.5, angleEnabled: false });
+    expect(() => setEditorSnap(session, { gridSize: 0 })).toThrow("positive");
+  });
 
-export interface CinemaEditorSession {
-  project: CinemaProject;
-  selection: CinemaEditorSelection | null;
-  tool: CinemaEditorTool;
-  snap: CinemaEditorSnap;
-  preview: TransformPreview | null;
-  undoStack: readonly { label: string; project: CinemaProject }[];
-  redoStack: readonly { label: string; project: CinemaProject }[];
-  historyLimit: number;
-}
+  it("supports bounded undo and redo and clears redo after a new edit", () => {
+    let session = createCinemaEditorSession(project, 2);
+    const p2 = { ...project, name: "Film 2" };
+    const p3 = { ...project, name: "Film 3" };
+    session = applyEditorEdit(session, "Rename 2", () => p2);
+    session = applyEditorEdit(session, "Rename 3", () => p3);
+    expect(canUndoEditorEdit(session)).toBe(true);
+    session = undoEditorEdit(session);
+    expect(session.project.name).toBe("Film 2");
+    expect(canRedoEditorEdit(session)).toBe(true);
+    session = redoEditorEdit(session);
+    expect(session.project.name).toBe("Film 3");
+    session = undoEditorEdit(session);
+    session = applyEditorEdit(session, "Branch", () => ({ ...project, name: "Branch" }));
+    expect(canRedoEditorEdit(session)).toBe(false);
+    expect(session.undoStack).toHaveLength(2);
+  });
 
-export type ProjectEdit = (project: CinemaProject) => CinemaProject;
+  it("previews a transform, commits it as one undoable edit, or cancels it", () => {
+    const original = project.scenes[0]!.assets[0]!.transform;
+    let session = createCinemaEditorSession(project);
+    session = beginTransformPreview(session, { kind: "asset", sceneId: "s", assetId: "wall" }, original);
+    session = updateTransformPreview(session, moved);
+    expect(session.project.scenes[0]!.assets[0]!.transform.position).toEqual([0, 0, 0]);
+    session = commitTransformPreview(session, (current, preview) => {
+      if (preview.selection.kind !== "asset") return current;
+      return {
+        ...current,
+        scenes: current.scenes.map(scene => scene.id !== preview.selection.sceneId ? scene : ({
+          ...scene,
+          assets: scene.assets.map(asset => asset.id !== preview.selection.assetId
+            ? asset : { ...asset, transform: preview.current }),
+        })),
+      };
+    });
+    expect(session.project.scenes[0]!.assets[0]!.transform.position).toEqual([2, 0, 0]);
+    expect(canUndoEditorEdit(session)).toBe(true);
+    session = undoEditorEdit(session);
+    expect(session.project.scenes[0]!.assets[0]!.transform.position).toEqual([0, 0, 0]);
 
-export function createCinemaEditorSession(
-  project: CinemaProject,
-  historyLimit = 100,
-): CinemaEditorSession {
-  if (!Number.isInteger(historyLimit) || historyLimit < 1) {
-    throw new Error("history limit must be a positive integer");
-  }
-  return {
-    project,
-    selection: null,
-    tool: "select",
-    snap: { gridEnabled: true, gridSize: 0.25, angleEnabled: true, angleStepRadians: Math.PI / 12 },
-    preview: null,
-    undoStack: [],
-    redoStack: [],
-    historyLimit,
-  };
-}
-
-export function selectEditorObject(
-  session: CinemaEditorSession,
-  selection: CinemaEditorSelection | null,
-): CinemaEditorSession {
-  return { ...session, selection, preview: null };
-}
-
-export function setEditorTool(
-  session: CinemaEditorSession,
-  tool: CinemaEditorTool,
-): CinemaEditorSession {
-  return { ...session, tool, preview: null };
-}
-
-export function setEditorSnap(
-  session: CinemaEditorSession,
-  snap: Partial<CinemaEditorSnap>,
-): CinemaEditorSession {
-  const next = { ...session.snap, ...snap };
-  if (!Number.isFinite(next.gridSize) || next.gridSize <= 0 ||
-      !Number.isFinite(next.angleStepRadians) || next.angleStepRadians <= 0) {
-    throw new Error("snap increments must be positive finite numbers");
-  }
-  return { ...session, snap: next };
-}
-
-/** Records a committed immutable project edit and clears the redo branch. */
-export function applyEditorEdit(
-  session: CinemaEditorSession,
-  label: string,
-  edit: ProjectEdit,
-): CinemaEditorSession {
-  const nextProject = edit(session.project);
-  if (nextProject === session.project) return session;
-  const undoStack = [...session.undoStack, { label, project: session.project }];
-  return {
-    ...session,
-    project: nextProject,
-    preview: null,
-    undoStack: undoStack.slice(-session.historyLimit),
-    redoStack: [],
-  };
-}
-
-export function undoEditorEdit(session: CinemaEditorSession): CinemaEditorSession {
-  const previous = session.undoStack.at(-1);
-  if (!previous) return session;
-  return {
-    ...session,
-    project: previous.project,
-    preview: null,
-    undoStack: session.undoStack.slice(0, -1),
-    redoStack: [...session.redoStack, { label: previous.label, project: session.project }],
-  };
-}
-
-export function redoEditorEdit(session: CinemaEditorSession): CinemaEditorSession {
-  const next = session.redoStack.at(-1);
-  if (!next) return session;
-  return {
-    ...session,
-    project: next.project,
-    preview: null,
-    undoStack: [...session.undoStack, { label: next.label, project: session.project }].slice(-session.historyLimit),
-    redoStack: session.redoStack.slice(0, -1),
-  };
-}
-
-export function canUndoEditorEdit(session: CinemaEditorSession): boolean {
-  return session.undoStack.length > 0;
-}
-
-export function canRedoEditorEdit(session: CinemaEditorSession): boolean {
-  return session.redoStack.length > 0;
-}
-
-export function beginTransformPreview(
-  session: CinemaEditorSession,
-  selection: TransformPreview["selection"],
-  transform: Transform3D,
-): CinemaEditorSession {
-  return {
-    ...session,
-    selection,
-    preview: { selection, original: transform, current: transform },
-  };
-}
-
-export function updateTransformPreview(
-  session: CinemaEditorSession,
-  transform: Transform3D,
-): CinemaEditorSession {
-  if (!session.preview) return session;
-  return { ...session, preview: { ...session.preview, current: transform } };
-}
-
-export function cancelTransformPreview(session: CinemaEditorSession): CinemaEditorSession {
-  return session.preview ? { ...session, preview: null } : session;
-}
-
-/** Commit a gizmo drag as one undoable operation, not one history item per pointer move. */
-export function commitTransformPreview(
-  session: CinemaEditorSession,
-  apply: (project: CinemaProject, preview: TransformPreview) => CinemaProject,
-  label = "Transform object",
-): CinemaEditorSession {
-  if (!session.preview) return session;
-  const preview = session.preview;
-  if (preview.current === preview.original) return { ...session, preview: null };
-  return applyEditorEdit(
-    session,
-    label,
-    (project) => apply(project, preview),
-  );
-}
+    session = beginTransformPreview(session, { kind: "asset", sceneId: "s", assetId: "wall" }, original);
+    session = updateTransformPreview(session, moved);
+    session = cancelTransformPreview(session);
+    expect(session.preview).toBeNull();
+    expect(session.project.scenes[0]!.assets[0]!.transform.position).toEqual([0, 0, 0]);
+  });
+});
