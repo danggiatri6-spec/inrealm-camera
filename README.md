@@ -34,7 +34,7 @@ The system prepares performances from a screenplay, searches reusable motion ass
 
 ## Initial implementation
 
-The current development focus is the InRealm Cinema Studio workflow: lightweight film-only sets, cast, shot blocking, cameras, takes, and repeatable capture. Film sets are intentionally not required to meet game-world completeness, collision, navigation, or reuse standards. AI provider selection and API credentials are deliberately left blank for now; the application will use provider-neutral capability interfaces and no live model endpoint is enabled. When selected later, inference will run through hosted APIs only; no local model/GPU deployment is assumed.
+The current development focus is the InRealm Cinema Studio workflow: lightweight film-only sets, cast, shot blocking, cameras, takes, and repeatable capture. Film sets are intentionally not required to meet game-world completeness, collision, navigation, or reuse standards. Provider implementation remains disabled until credentials and licensing are verified, but the first provider candidate is now Replicate-hosted Kimodo for motion pre-generation. Uthana 3.0 is optional and not a release requirement; Wan 2.1 belongs to a separate video post-production track. The system uses hosted APIs only; no local model/GPU deployment is assumed. A preliminary $10–20 per 45-minute episode motion-generation budget is a target for measurement, not a guaranteed quote.
 
 ## Run the browser Cinema Studio
 
