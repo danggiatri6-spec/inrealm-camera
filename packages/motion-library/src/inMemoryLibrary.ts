@@ -1,4 +1,4 @@
-import type { MotionAssetLibrary, MotionAssetQuery, MotionSegment, SkeletonProfile } from "../../motion-core/src/types.js";
+import type { MotionAssetLibrary, MotionAssetQuery, MotionSegment, MotionSemantics, RankedMotionAsset, SkeletonProfile } from "../../motion-core/src/types.js";
 import { validateSegment } from "../../motion-core/src/validate.js";
 import { assessMotionQuality, type MotionQualityOptions, type MotionQualityReport } from "../../motion-ingest/src/quality.js";
 
@@ -15,7 +15,7 @@ export interface MotionAssetManifest {
   sampleRate: number;
   frameCount: number;
   tags: readonly string[];
-  semantics?: MotionSegment["metadata"] extends infer M ? M extends { semantics?: infer S } ? S : never : never;
+  semantics?: MotionSemantics;
   intent?: string;
   provider?: string;
   modelVersion?: string;
@@ -118,7 +118,7 @@ export class InMemoryMotionAssetLibrary implements MotionAssetLibrary {
     return (await this.searchRanked(query)).map((result) => result.segment);
   }
 
-  async searchRanked(query: MotionAssetQuery): Promise<readonly import("../../motion-core/src/types.js").RankedMotionAsset[]> {
+  async searchRanked(query: MotionAssetQuery): Promise<readonly RankedMotionAsset[]> {
     const tokens = [...tokenize(query.intent)];
     const requestedTags = new Set((query.tags ?? []).map(normalize));
     const candidates = [...this.manifests.values()]
