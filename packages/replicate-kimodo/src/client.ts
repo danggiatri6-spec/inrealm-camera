@@ -5,6 +5,8 @@ export interface KimodoInput {
   root_margin?: number; output_format?: KimodoOutputFormat;
   output_delivery?: "individual" | "bundle"; preview?: boolean;
   skeleton_mesh?: boolean; include_auxiliary?: boolean;
+  image_size?: number; yaw_offset?: number; sample_index?: number;
+  scale?: number; filename_prefix?: string; constraints_json?: string;
 }
 export type ReplicatePredictionStatus = "starting" | "processing" | "succeeded" | "failed" | "canceled";
 export interface KimodoJob {
@@ -85,6 +87,12 @@ export class ReplicateKimodoClient {
       throw new Error("Kimodo num_samples must be an integer from 1 to 16");
     if (input.diffusion_steps !== undefined && (!Number.isInteger(input.diffusion_steps) || input.diffusion_steps < 10 || input.diffusion_steps > 500))
       throw new Error("Kimodo diffusion_steps must be an integer from 10 to 500");
+    if (input.image_size !== undefined && (!Number.isInteger(input.image_size) || input.image_size < 256 || input.image_size > 1024))
+      throw new Error("Kimodo image_size must be an integer from 256 to 1024");
+    if (input.sample_index !== undefined && (!Number.isInteger(input.sample_index) || input.sample_index < 0 || input.sample_index > 15))
+      throw new Error("Kimodo sample_index must be an integer from 0 to 15");
+    if (input.yaw_offset !== undefined && (!Number.isFinite(input.yaw_offset) || input.yaw_offset < -180 || input.yaw_offset > 180))
+      throw new Error("Kimodo yaw_offset must be between -180 and 180 degrees");
   }
   private async readResponse(response: Response): Promise<KimodoJob> {
     if (!response.ok) {
