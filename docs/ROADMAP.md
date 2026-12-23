@@ -32,13 +32,18 @@ This roadmap follows the detailed design and acceptance criteria in [IMPLEMENTAT
 **Gate:** a sample screenplay produces an editable timeline and queues missing actions before rehearsal.
 
 ## M3 — model providers and live transitions
-- [ ] Verify candidate model code, weights, license, hardware, and skeleton compatibility
+- [ ] Verify Kimodo hosted deployment, weights/dependency licenses, commercial-use terms, output formats, and skeleton compatibility
+- [ ] Implement Replicate Kimodo as the first hosted pre-generation provider adapter
+- [ ] Add server-side provider credential handling, usage/cost ledger, budgets, idempotency, bounded retries, and caching
+- [ ] Keep Uthana as an optional benchmark/fallback provider; do not make Uthana 3.0 a release prerequisite
+- [ ] Keep Wan 2.1 in a separate video-generation/post-production integration track
+- [ ] Add `game_permanent` and `cinema_preview` quality profiles
 - [ ] First pre-generation provider adapter
 - [ ] First pose-conditioned live-transition provider adapter
 - [ ] Pose-history windowing, coalescing, deadlines, stale-result rejection
-- [ ] Target-GPU latency/quality/fallback benchmark
+- [ ] Hosted API latency/quality/cost/fallback benchmark (no local inference requirement)
 
-**Gate:** current motion continues during inference and hands off to a valid generated transition without blocking rendering.
+**Gate:** current motion continues during inference and hands off to a valid generated transition without blocking rendering; provider costs and failures are observable and budget-controlled.
 
 ## M4 — Imago AvatarDriver integration
 - [ ] Canonical-to-Imago skeleton mapping
