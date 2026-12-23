@@ -41,6 +41,9 @@ export class MotionAssetPlanner {
       skeletonProfileId: requirement.skeletonProfileId,
       durationRange: requirement.durationRange,
       ...(requirement.tags ? { tags: requirement.tags } : {}),
+      ...(requirement.intent.emotion ? { emotion: requirement.intent.emotion } : {}),
+      ...(requirement.intent.style ? { style: requirement.intent.style } : {}),
+      ...(requirement.intent.targetPosition ? { direction: "toward-target" } : {}),
     };
     const candidates = await this.library.search(query);
 
@@ -57,7 +60,7 @@ export class MotionAssetPlanner {
       requirementId: requirement.id,
       preparation: "reuse",
       candidates,
-      reason: "One or more candidate assets were found; director review/ranking is still required.",
+      reason: "Approved candidates are returned in deterministic relevance order; runtime pose/contact validation and director review remain required.",
     };
   }
 }
