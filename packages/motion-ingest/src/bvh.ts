@@ -157,7 +157,7 @@ export function bvhToMotionSegment(
 ): BvhParseResult {
   const scale = options.translationScale ?? 0.01;
   const axisMap: readonly [number, number, number] = options.positionAxisMap ?? [1, 2, 3];
-  const basis = options.basisRotation ?? [0, 0, 0, 1];
+  const basis: Quat = options.basisRotation ?? [0, 0, 0, 1];
   const basisInverse: Quat = [-basis[0], -basis[1], -basis[2], basis[3]];
   if (!Number.isFinite(scale) || scale <= 0) throw new Error("translationScale must be positive and finite");
   const canonical = new Set(skeleton.joints);
