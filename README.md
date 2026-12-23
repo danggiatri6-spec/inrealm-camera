@@ -17,6 +17,7 @@ The system prepares performances from a screenplay, searches reusable motion ass
 - Reproducibility: record prompts, model/provider versions, seeds, constraints, and generated asset hashes.
 - Real SL rig source: the ingest package contains the 133-bone hierarchy extracted from the official Second Life Viewer skeleton XML, with its source commit recorded.
 - Explicit retargeting: source BVH names must be mapped explicitly to exact SL joint names; unknown targets, duplicate destinations, and an incorrectly mapped root are rejected.
+- Calibration-ready conversion: global and per-joint basis corrections can be stored in versioned retarget profiles; correction values are not assumed until verified against real provider output and an SL Avatar.
 
 ## Planning documents
 
