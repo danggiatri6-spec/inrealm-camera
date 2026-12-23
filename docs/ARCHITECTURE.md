@@ -20,7 +20,7 @@ Screenplay
 ## Two generation times
 
 ### Pre-production
-Analyze the screenplay into actor beats. Search the motion library using semantic intent, actor context, start/end pose, trajectory, contacts, duration, and style. Reuse suitable assets; generate missing or variant performances; review and cache the result.
+Analyze the screenplay into actor beats. Search the motion library using weighted metadata relevance: action intent, category, emotion, style, direction, start/end pose labels, intensity, speed, contacts, loopability, interruptibility, actor context, skeleton profile, and duration. Reuse the highest-ranked suitable assets; generate missing or variant performances; review and cache the result. The current deterministic ranker is a transparent baseline, not a semantic embedding model or a guarantee of physical transition compatibility. Next stages add multilingual embeddings/synonyms, pose-signature distance, trajectory/contact similarity, and transition scoring from the actual current pose.
 
 ### During performance
 A live instruction may require a transition that was not known during planning. The scheduler snapshots recent poses and motion context, requests a short continuation/transition from a provider, validates the response, and queues it in a playback buffer. The currently playing motion continues until the queued segment is ready.
