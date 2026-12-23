@@ -121,7 +121,7 @@ export class InMemoryMotionAssetLibrary implements MotionAssetLibrary {
   async searchRanked(query: MotionAssetQuery): Promise<readonly RankedMotionAsset[]> {
     const tokens = [...tokenize(query.intent)];
     const requestedTags = new Set((query.tags ?? []).map(normalize));
-    const candidates = [...this.manifests.values()]
+    return [...this.manifests.values()]
       .filter((manifest) => manifest.lifecycle === "approved")
       .filter((manifest) => manifest.skeletonProfileId === query.skeletonProfileId)
       .filter((manifest) => query.actorId === undefined || this.segments.get(manifest.id)?.actorId === query.actorId)
