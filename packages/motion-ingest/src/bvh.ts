@@ -170,10 +170,10 @@ export function bvhToMotionSegment(
   const basis: Quat = rawBasis.map((value) => value / basisLength) as unknown as Quat;
   const basisInverse: Quat = [-basis[0], -basis[1], -basis[2], basis[3]];
   if (!Number.isFinite(scale) || scale <= 0) throw new Error("translationScale must be positive and finite");
-  for (const axis of axisMap) {
-    if (!Number.isInteger(axis) || axis === 0 || Math.abs(axis) > 3) {
-      throw new Error("positionAxisMap entries must be signed axis indices ±1, ±2, or ±3");
-    }
+  const mappedAxes = axisMap.map(Math.abs);
+  if (mappedAxes.some((axis) => !Number.isInteger(axis) || axis < 1 || axis > 3) ||
+      new Set(mappedAxes).size !== 3) {
+    throw new Error("positionAxisMap must be a signed permutation of axes ±1, ±2, and ±3");
   }
   const canonical = new Set(skeleton.joints);
   const sourceNames: string[] = [];
