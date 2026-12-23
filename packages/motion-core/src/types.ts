@@ -26,6 +26,30 @@ export interface SkeletonProfile {
   joints: readonly string[];
 }
 
+export interface MotionSemantics {
+  /** Normalized action family, e.g. locomotion, gesture, reaction, interaction. */
+  category?: string;
+  /** One or more emotional qualities, e.g. hesitant, angry, joyful. */
+  emotions?: readonly string[];
+  /** Normalized acting style, e.g. subtle, theatrical, naturalistic. */
+  style?: string;
+  /** Normalized movement direction, e.g. left, right, forward, backward, toward-target. */
+  direction?: string;
+  /** Coarse pose labels used for safe transition matching. */
+  startPose?: string;
+  endPose?: string;
+  /** 0..1 normalized values. */
+  intensity?: number;
+  speed?: number;
+  /** Named interaction/contact requirements, e.g. hand-contact, embrace. */
+  contacts?: readonly string[];
+  loopable?: boolean;
+  interruptible?: boolean;
+  /** Seconds of recommended blend-in/out. */
+  blendIn?: number;
+  blendOut?: number;
+}
+
 export interface MotionSegment {
   id: string;
   actorId: string;
@@ -42,6 +66,7 @@ export interface MotionSegment {
     seed?: number;
     sourceAssetId?: string;
     tags?: readonly string[];
+    semantics?: MotionSemantics;
   };
 }
 
@@ -96,6 +121,24 @@ export interface MotionAssetQuery {
   skeletonProfileId: string;
   durationRange?: readonly [number, number];
   tags?: readonly string[];
+  emotion?: string;
+  style?: string;
+  direction?: string;
+  startPose?: string;
+  endPose?: string;
+  intensity?: number;
+  speed?: number;
+  contacts?: readonly string[];
+  loopable?: boolean;
+  interruptible?: boolean;
+  /** Return at most this many highest-ranked candidates. */
+  limit?: number;
+}
+
+export interface RankedMotionAsset {
+  segment: MotionSegment;
+  score: number;
+  reasons: readonly string[];
 }
 
 export interface MotionAssetLibrary {
