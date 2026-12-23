@@ -18,8 +18,10 @@ export interface BvhParseOptions {
   jointMap?: Readonly<Record<string, string>>;
   /** Converts source translation units to meters; BVH files commonly use centimeters. */
   translationScale?: number;
-  /** Signed axis permutation applied to root translations. Default is identity. */
-  positionAxes?: readonly [number, number, number];
+  /** For each target X/Y/Z component, signed 1-based source axis index. Default [1,2,3]. */
+  positionAxisMap?: readonly [number, number, number];
+  /** Optional source-to-target basis rotation, applied by quaternion conjugation. */
+  basisRotation?: Quat;
   strictJointMap?: boolean;
 }
 export interface BvhParseResult {
@@ -99,7 +101,7 @@ function rotationFromChannels(node: BvhNode, values: readonly number[]): Quat {
   const length = Math.hypot(...result);
   return length > 0 ? [result[0] / length, result[1] / length, result[2] / length, result[3] / length] : [0, 0, 0, 1];
 }
-function rootPosition(node: BvhNode, values: readonly number[], scale: number, axes: readonly [number, number, number]): Vec3 {
+function rootPosition(node: BvhNode, values: readonly number[], scale: number, axisMap: readonly [number, number, number]): Vec3 {
   const source: [number, number, number] = [0, 0, 0];
   for (let i = 0; i < node.channels.length; i++) {
     const channel = node.channels[i]!;
@@ -107,7 +109,10 @@ function rootPosition(node: BvhNode, values: readonly number[], scale: number, a
     if (channel === "Yposition") source[1] = values[i]!;
     if (channel === "Zposition") source[2] = values[i]!;
   }
-  return [source[0] * axes[0] * scale, source[1] * axes[1] * scale, source[2] * axes[2] * scale];
+  return axisMap.map((axis) => {
+    if (!Number.isInteger(axis) || axis === 0 || Math.abs(axis) > 3) throw new Error("positionAxisMap entries must be signed axis indices ±1, ±2, or ±3");
+    return source[Math.abs(axis) - 1]! * Math.sign(axis) * scale;
+  }) as unknown as Vec3;
 }
 function visit(node: BvhNode, values: readonly number[], offset: number, out: Map<string, Quat>): number {
   const local = values.slice(offset, offset + node.channels.length);
@@ -151,7 +156,9 @@ export function bvhToMotionSegment(
   options: BvhParseOptions = {},
 ): BvhParseResult {
   const scale = options.translationScale ?? 0.01;
-  const axes = options.positionAxes ?? [1, 1, 1];
+  const axisMap: readonly [number, number, number] = options.positionAxisMap ?? [1, 2, 3];
+  const basis = options.basisRotation ?? [0, 0, 0, 1];
+  const basisInverse: Quat = [-basis[0], -basis[1], -basis[2], basis[3]];
   if (!Number.isFinite(scale) || scale <= 0) throw new Error("translationScale must be positive and finite");
   const canonical = new Set(skeleton.joints);
   const sourceNames: string[] = [];
@@ -167,6 +174,9 @@ export function bvhToMotionSegment(
   const frames = document.channelFrames.map((values, index) => {
     const rotations = new Map<string, Quat>();
     visit(document.root, values, 0, rotations);
+    if (options.basisRotation) {
+      for (const [name, rotation] of rotations) rotations.set(name, multiply(multiply(basis, rotation), basisInverse));
+    }
     const joints = sourceNames.slice(1).flatMap((sourceName) => {
       const joint = mapName(sourceName);
       const rotation = rotations.get(sourceName);
@@ -175,7 +185,7 @@ export function bvhToMotionSegment(
     return {
       time: index * document.frameTime,
       root: {
-        position: rootPosition(document.root, values.slice(0, document.root.channels.length), scale, axes),
+        position: rootPosition(document.root, values.slice(0, document.root.channels.length), scale, axisMap),
         rotation: rotations.get(document.root.name)!,
       },
       joints,
