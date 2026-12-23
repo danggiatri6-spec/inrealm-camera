@@ -114,3 +114,14 @@ describe("Cinema take lifecycle", () => {
     expect(invalid.project).toBe(project);
   });
 });
+
+
+it("requires a source world id for detached world snapshots", () => {
+  const invalid = {
+    ...project,
+    scenes: [{ ...project.scenes[0]!, origin: "world-snapshot" as const }],
+  };
+  expect(validateCinemaProject(invalid).errors).toContain(
+    "scene scene-1: world snapshot requires sourceWorldId",
+  );
+});
