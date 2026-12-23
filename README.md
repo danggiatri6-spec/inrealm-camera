@@ -38,13 +38,13 @@ The current development focus is the InRealm Cinema Studio workflow: lightweight
 
 ## Run the browser Cinema Studio
 
-The lightweight stage editor has no build step or external runtime dependency. From the repository root, run:
+The browser editor loads Three.js 0.180.0 and its GLTF loader/controls from jsDelivr at runtime, so an internet connection is required. From the repository root, run:
 
 ```bash
 python -m http.server 4173 --directory apps/cinema-studio
 ```
 
-Then open `http://localhost:4173`. Add backdrops, environment pieces, furniture, props, and lights; select and move/rotate/scale them on the stage or edit exact transforms in the inspector. Export the project JSON to preserve or transfer the set. This first browser editor is an isometric 2.5D stage editor, not yet the final real-time 3D Avatar/camera viewport.
+Then open `http://localhost:4173`. The stage is now a real-time Three.js 3D viewport with orbit/pan/zoom, transform gizmos, and primitive set assets. Use **导入 GLB** to add a binary `.glb` model (up to 30 MB); `.gltf` files with external resources are not supported yet. Imported GLB bytes are embedded in the exported project JSON, so the file preserves the model without a separate asset folder, at the cost of a larger JSON file. Keep project files private if they contain licensed or confidential assets. This is a real 3D set editor foundation; Avatar rigging, camera composition output, shot timeline, and recording remain future work.
 
 ## Development
 
