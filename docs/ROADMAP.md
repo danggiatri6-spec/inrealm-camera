@@ -14,13 +14,14 @@ This roadmap follows the detailed design and acceptance criteria in [IMPLEMENTAT
 **Gate:** core remains independent of Three.js/inference frameworks; invalid segments are rejected; playback never waits for inference.
 
 ## M1 — unified motion library
-- [ ] Asset manifest, lifecycle, provenance, canonical skeleton profiles
+- [x] Initial asset manifest, review/approve/reject/archive lifecycle, provenance, and configurable canonical skeleton profile registration
 - [x] Initial BVH parser and canonical conversion boundary (real source-to-target rig map remains pending)
 - [ ] AI-generated pose/BVH ingestion into the same asset model
-- [ ] Deterministic metadata search and ranked matching
-- [ ] Fixture assets and library tests
+- [x] Deterministic metadata/tag search with stable ranking (lexical baseline; semantic/vector ranking remains future work)
+- [x] Unit fixtures and lifecycle/search/deduplication tests
+- [ ] Durable cloud persistence and original-source file storage
 
-**Gate:** imported BVH and AI-generated BVH use the same canonical asset/search/playback path.
+**Gate:** imported BVH and AI-generated BVH use the same canonical asset/search/playback path. Current catalog is an in-memory reference adapter; production persistence and a verified SL/Imago retarget profile remain open.
 
 ## M2 — screenplay planner and pre-generation
 - [ ] MotionRequirement and shot/actor timeline schemas
