@@ -57,6 +57,9 @@ export function validateCinemaProject(project: CinemaProject): CinemaValidation 
 
   for (const scene of project.scenes) {
     if (!scene.name.trim()) errors.push(`scene ${scene.id} requires a name`);
+    if (scene.origin === "world-snapshot" && !scene.sourceWorldId) {
+      errors.push(`scene ${scene.id}: world snapshot requires sourceWorldId`);
+    }
     if (scene.origin !== "world-snapshot" && scene.sourceWorldId) {
       errors.push(`scene ${scene.id}: sourceWorldId is only valid for a world snapshot`);
     }
