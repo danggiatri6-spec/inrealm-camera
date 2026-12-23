@@ -78,6 +78,28 @@ describe("BVH ingestion", () => {
       jointMap,
     })).toThrow("must be unique");
   });
+  it("applies per-joint bind-pose basis correction without changing other joints", () => {
+    const document = parseBvh(sample.replace("1 0 0 10 0 0", "1 0 0 0 0 0"));
+    const correction: [number, number, number, number] = [0, 0, Math.SQRT1_2, Math.SQRT1_2];
+    const result = bvhToMotionSegment(document, {
+      id: "sl-avatar-v1", version: "1", joints: ["pelvis", "spine", "head"],
+    }, { id: "motion-bind", actorId: "actor-1" }, {
+      jointMap: { Hips: "pelvis", Spine: "spine", Head: "head" },
+      jointBasisRotations: { Spine: correction },
+    });
+    const spine = result.segment.frames[0]?.joints.find((joint) => joint.joint === "spine");
+    const head = result.segment.frames[0]?.joints.find((joint) => joint.joint === "head");
+    expect(spine?.rotation[2]).toBeCloseTo(0);
+    expect(head?.rotation).toEqual([0, 0, 0, 1]);
+  });
+  it("rejects zero per-joint bind-pose correction", () => {
+    expect(() => bvhToMotionSegment(parseBvh(sample), {
+      id: "sl-avatar-v1", version: "1", joints: ["pelvis", "spine", "head"],
+    }, { id: "motion-invalid-bind", actorId: "actor-1" }, {
+      jointMap: { Hips: "pelvis", Spine: "spine", Head: "head" },
+      jointBasisRotations: { Spine: [0, 0, 0, 0] },
+    })).toThrow("must be non-zero");
+  });
   it("rejects malformed or incomplete BVH input", () => {
     expect(() => parseBvh("HIERARCHY ROOT")).toThrow();
     expect(() => parseBvh(sample.replace("Frames: 2", "Frames: 3"))).toThrow();
