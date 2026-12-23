@@ -27,6 +27,7 @@ The system prepares performances from a screenplay, searches reusable motion ass
 
 - packages/motion-core: shared motion contracts, scheduler, and buffered runtime primitives.
 - packages/motion-ingest: BVH parsing and initial motion-quality checks.
+- packages/motion-library: review-gated in-memory motion catalog with canonical skeleton checks, provenance manifests, deterministic metadata search, and duplicate-content rejection.
 - packages/cinema-studio: provider-neutral film project contracts, immutable scene/actor/camera editing operations, editor session, and take/retake lifecycle.
 - apps/cinema-studio: standalone browser-based isometric stage editor for lightweight sets, object transforms, and project JSON import/export.
 - packages/replicate-kimodo: isolated adapter prototype; not configured or enabled for production.
