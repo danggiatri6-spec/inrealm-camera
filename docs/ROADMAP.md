@@ -61,6 +61,7 @@ This roadmap follows the detailed design and acceptance criteria in [IMPLEMENTAT
 - [ ] Avatar picker and cast/role assignment
 - [x] Camera transform, aim, lens, aperture, and shot-camera assignment operations (UI/presets still pending)
 - [x] Actor blocking add/update/move/remove operations (visual editor still pending)
+- [x] Editor session selection, transform tools, grid/angle snap settings, preview/commit/cancel, bounded undo/redo
 - [ ] Rehearsal timeline and take/retake versioning
 - [ ] Capture/export manifest for downstream post-production
 - [ ] Detached world-snapshot import without mutating the source world
