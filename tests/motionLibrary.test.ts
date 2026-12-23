@@ -49,7 +49,7 @@ describe("unified motion asset library", () => {
       category: "turn", emotions: ["hesitant", "sad"], direction: "left",
       startPose: "standing", endPose: "back-to-target", intensity: 0.25, speed: 0.2,
     } } });
-    await library.save({ ...angry, metadata: { ...angry.metadata, semantics: {
+    await library.save({ ...angry, frames: [angry.frames[0]!, { ...angry.frames[1]!, root: { position: [0.4, 0, 0], rotation: [0, 0, 0, 1] } }], metadata: { ...angry.metadata, semantics: {
       category: "turn", emotions: ["angry"], direction: "right",
       startPose: "standing", endPose: "back-to-target", intensity: 0.9, speed: 0.9,
     } } });
