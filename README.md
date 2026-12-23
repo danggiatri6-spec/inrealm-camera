@@ -27,13 +27,24 @@ The system prepares performances from a screenplay, searches reusable motion ass
 
 - packages/motion-core: shared motion contracts, scheduler, and buffered runtime primitives.
 - packages/motion-ingest: BVH parsing and initial motion-quality checks.
-- packages/cinema-studio: provider-neutral film project contracts, immutable scene/actor/camera editing operations, and take/retake lifecycle.
+- packages/cinema-studio: provider-neutral film project contracts, immutable scene/actor/camera editing operations, editor session, and take/retake lifecycle.
+- apps/cinema-studio: standalone browser-based isometric stage editor for lightweight sets, object transforms, and project JSON import/export.
 - packages/replicate-kimodo: isolated adapter prototype; not configured or enabled for production.
 - docs/: architecture, screenplay-to-motion workflow, and implementation plan.
 
 ## Initial implementation
 
 The current development focus is the InRealm Cinema Studio workflow: lightweight film-only sets, cast, shot blocking, cameras, takes, and repeatable capture. Film sets are intentionally not required to meet game-world completeness, collision, navigation, or reuse standards. AI provider selection and API credentials are deliberately left blank for now; the application will use provider-neutral capability interfaces and no live model endpoint is enabled. When selected later, inference will run through hosted APIs only; no local model/GPU deployment is assumed.
+
+## Run the browser Cinema Studio
+
+The lightweight stage editor has no build step or external runtime dependency. From the repository root, run:
+
+```bash
+python -m http.server 4173 --directory apps/cinema-studio
+```
+
+Then open `http://localhost:4173`. Add backdrops, environment pieces, furniture, props, and lights; select and move/rotate/scale them on the stage or edit exact transforms in the inspector. Export the project JSON to preserve or transfer the set. This first browser editor is an isometric 2.5D stage editor, not yet the final real-time 3D Avatar/camera viewport.
 
 ## Development
 
